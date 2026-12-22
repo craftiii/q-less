@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getProviderByQrToken } from '../../services/providerService.js'
 import { getServices } from '../../services/catalogService.js'
-import { getActiveStaff, getShortestQueueStaff } from '../../services/staffService.js'
+import { getPublicStaff, getShortestQueueStaff } from '../../services/staffService.js'
 import { createEntry } from '../../services/queueService.js'
 import { getOrCreateCustomerToken } from '../../utils/qrCodeHelper.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -28,7 +28,7 @@ export default function CheckInPage() {
     getProviderByQrToken(qrToken)
       .then(async p => {
         setProvider(p)
-        const [svcs, stf] = await Promise.all([getServices(p.id), getActiveStaff(p.id)])
+        const [svcs, stf] = await Promise.all([getServices(p.id), getPublicStaff(p.id)])
         setServices(svcs)
         setStaff(stf)
       })

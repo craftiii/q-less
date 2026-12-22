@@ -21,6 +21,13 @@ export async function getActiveStaff(providerId) {
   return data
 }
 
+/** Public (anon-safe) staff list for check-in — id, name and color only */
+export async function getPublicStaff(providerId) {
+  const { data, error } = await supabase.rpc('get_public_staff', { p_provider_id: providerId })
+  if (error) throw error
+  return data
+}
+
 export async function createStaffMember({ providerId, name, color = '#0ea5e9', canSelfManage = false }) {
   const { data, error } = await supabase
     .from('staff')
@@ -66,13 +73,10 @@ export async function inviteStaffMember(staffId, email, name, mode = 'invite', p
   return res.json()
 }
 
-export async function updateStaffProfile(staffId, updates) {
-  const { data, error } = await supabase
-    .from('staff')
-    .update(updates)
-    .eq('id', staffId)
-    .select()
-    .single()
+export async function updateMyStaffProfile({ name, bio, specialties }) {
+  const { data, error } = await supabase.rpc('update_my_staff_profile', {
+    p_name: name, p_bio: bio, p_specialties: specialties,
+  })
   if (error) throw error
   return data
 }

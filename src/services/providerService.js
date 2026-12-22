@@ -1,12 +1,9 @@
 import { supabase } from './supabase.js'
 
 export async function getProviderByQrToken(qrToken) {
-  const { data, error } = await supabase
-    .from('providers')
-    .select('*')
-    .eq('qr_token', qrToken)
-    .single()
+  const { data, error } = await supabase.rpc('get_provider_by_qr', { p_qr_token: qrToken })
   if (error) throw error
+  if (!data) throw new Error('Diesen QR-Code kennen wir nicht.')
   return data
 }
 

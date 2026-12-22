@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore.js'
-import { updateStaffProfile } from '../../services/staffService.js'
+import { updateMyStaffProfile } from '../../services/staffService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { Card } from '../../components/ui/Card.jsx'
@@ -31,7 +31,7 @@ export default function StaffProfilePage() {
   async function handleSave() {
     setSaving(true)
     try {
-      const updated = await updateStaffProfile(staffProfile.id, { name, bio, specialties })
+      const updated = await updateMyStaffProfile({ name, bio, specialties })
       setStaffProfile({ ...staffProfile, ...updated })
       setToast({ message: 'Profil gespeichert', type: 'success' })
     } catch {
@@ -101,7 +101,7 @@ export default function StaffProfilePage() {
         </Button>
       </div>
 
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.message} onDone={() => setToast(null)} />}
     </AppShell>
   )
 }

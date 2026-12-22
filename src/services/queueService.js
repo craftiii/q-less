@@ -29,6 +29,13 @@ export async function getQueueForProvider(providerId) {
   return data
 }
 
+/** Queue for a logged-in staff member — no customer tokens or geo data */
+export async function getStaffQueue(providerId) {
+  const { data, error } = await supabase.rpc('get_staff_queue', { p_provider_id: providerId })
+  if (error) throw error
+  return data ?? []
+}
+
 /** Public (anon-safe) queue snapshot for wait-time calculation — no PII exposed */
 export async function getPublicQueue(providerId) {
   const { data, error } = await supabase.rpc('get_public_queue', { p_provider_id: providerId })
@@ -63,10 +70,7 @@ export async function cancelEntry(customerToken) {
 }
 
 export async function removeFromQueue(entryId) {
-  const { error } = await supabase
-    .from('queue_entries')
-    .update({ status: 'cancelled' })
-    .eq('id', entryId)
+  const { error } = await supabase.rpc('remove_queue_entry', { p_entry_id: entryId })
   if (error) throw error
 }
 

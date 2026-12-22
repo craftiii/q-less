@@ -322,7 +322,7 @@ export default function StaffPage() {
         />
       )}
 
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.message} onDone={() => setToast(null)} />}
       <BottomNav />
     </AppShell>
   )

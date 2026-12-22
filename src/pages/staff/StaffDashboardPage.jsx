@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabase.js'
 import { useAuthStore } from '../../store/authStore.js'
-import { advanceQueue, removeFromQueue } from '../../services/queueService.js'
+import { advanceQueue, getStaffQueue, removeFromQueue } from '../../services/queueService.js'
 import { getStaffStats } from '../../services/statsService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
@@ -32,14 +32,13 @@ export default function StaffDashboardPage() {
 
   async function loadQueue() {
     if (!providerId) return
-    const { data } = await supabase
-      .from('queue_entries')
-      .select('*, services(name, duration_min, buffer_min), staff(id, name, color)')
-      .eq('provider_id', providerId)
-      .in('status', ['waiting', 'in_service'])
-      .order('position')
-    setEntries(data || [])
-    setLoading(false)
+    try {
+      setEntries(await getStaffQueue(providerId))
+    } catch {
+      setToast({ message: 'Warteschlange konnte nicht geladen werden', type: 'error' })
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -232,7 +231,7 @@ export default function StaffDashboardPage() {
 
       </div>
 
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.message} onDone={() => setToast(null)} />}
     </AppShell>
   )
 }

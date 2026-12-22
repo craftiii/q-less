@@ -46,7 +46,7 @@ function AuthLoader({ children }) {
 
       // Check if staff
       const { data: staffRow } = await supabase.rpc('get_my_staff_profile')
-      if (staffRow) {
+      if (staffRow?.id) {
         if (staffRow.is_suspended) {
           await supabase.auth.signOut()
           navigate('/login?error=suspended', { replace: true })
