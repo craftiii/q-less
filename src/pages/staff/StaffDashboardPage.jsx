@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabase.js'
 import { useAuthStore } from '../../store/authStore.js'
-import { advanceQueue, getStaffQueue, removeFromQueue } from '../../services/queueService.js'
+import { advanceQueue, callEntry, getQueueBoard, removeFromQueue } from '../../services/queueService.js'
 import { getStaffStats } from '../../services/statsService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
@@ -11,8 +11,9 @@ import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
-import { calcWaitTime } from '../../utils/timeCalculator.js'
-import { QUEUE_STATUS } from '../../config/constants.js'
+import { NextUp } from '../../components/queue/NextUp.jsx'
+import { entryTitle, nextInLane, serviceLabel, waitLabel } from '../../utils/queueLane.js'
+import { QUEUE_REFRESH_INTERVAL, QUEUE_STATUS } from '../../config/constants.js'
 
 const FILTER_ALL  = 'all'
 const FILTER_MINE = 'mine'
@@ -33,7 +34,7 @@ export default function StaffDashboardPage() {
   async function loadQueue() {
     if (!providerId) return
     try {
-      setEntries(await getStaffQueue(providerId))
+      setEntries(await getQueueBoard(providerId))
     } catch {
       setToast({ message: 'Warteschlange konnte nicht geladen werden', type: 'error' })
     } finally {
@@ -52,8 +53,10 @@ export default function StaffDashboardPage() {
         filter: `provider_id=eq.${providerId}`,
       }, loadQueue)
       .subscribe()
+    // Wait times count down even when nobody touches the queue
+    const timer = setInterval(loadQueue, QUEUE_REFRESH_INTERVAL)
 
-    return () => supabase.removeChannel(channel)
+    return () => { clearInterval(timer); supabase.removeChannel(channel) }
   }, [providerId, staffId])
 
   // Unique service names in queue for service-filter chips
@@ -68,20 +71,29 @@ export default function StaffDashboardPage() {
     return entries.filter(e => e.services?.name === filter)
   }, [entries, filter, staffId])
 
-  const current = filtered.find(e => e.status === QUEUE_STATUS.IN_SERVICE)
-  const waiting = filtered.filter(e => e.status === QUEUE_STATUS.WAITING)
-
-  // For "Fertig — Nächster": always advance own lane
-  const myCurrentEntry = entries.find(e => e.staff_id === staffId && e.status === QUEUE_STATUS.IN_SERVICE)
+  // The card on top is always the own lane, whatever the filter shows below
+  const current = entries.find(e => e.staff_id === staffId && e.status === QUEUE_STATUS.IN_SERVICE)
+  const next    = nextInLane(entries, staffId)
+  const others  = filtered.filter(e => e !== current)
+  const waitingCount = others.filter(e => e.status === QUEUE_STATUS.WAITING && !e.scheduled_at).length
 
   async function handleNext() {
     try {
-      await advanceQueue(providerId, staffId)
+      const called = await advanceQueue(providerId, staffId)
       await loadQueue()
-      setToast({ message: 'Nächster Kunde wird gerufen', type: 'success' })
+      setToast({ message: called ? 'Nächster Kunde wird gerufen' : 'Fertig. Gerade ist niemand dran.' })
     } catch {
       setToast({ message: 'Fehler beim Weiterschalten', type: 'error' })
     }
+  }
+
+  async function handleCall(entryId) {
+    try {
+      await callEntry(entryId, staffId)
+    } catch (e) {
+      setToast({ message: e.message, type: 'error' })
+    }
+    await loadQueue()
   }
 
   async function handleNoShow(entryId) {
@@ -102,6 +114,7 @@ export default function StaffDashboardPage() {
         title={staffProfile?.name || 'Meine Queue'}
         action={
           <div className="flex gap-3">
+            <button onClick={() => navigate('/staff/appointments')} className="text-sm text-blue-400">Termine</button>
             <button onClick={() => navigate('/staff/profile')} className="text-sm text-blue-400">Profil</button>
             <button onClick={() => supabase.auth.signOut()} className="text-sm text-gray-400">Abmelden</button>
           </div>
@@ -156,42 +169,35 @@ export default function StaffDashboardPage() {
           <Card className="border border-blue-500/30 bg-blue-500/5">
             <div className="flex items-start justify-between mb-3">
               <div>
-                <Badge variant="info">Aktuell{current.staff_id !== staffId ? ` · ${current.staff?.name}` : ''}</Badge>
-                <p className="font-semibold mt-1">{current.services?.name}</p>
-                <p className="text-sm text-gray-400">{current.services?.duration_min} Min.</p>
+                <Badge variant="info">Aktuell</Badge>
+                <p className="font-semibold mt-1">{entryTitle(current)}</p>
+                <p className="text-sm text-gray-400">{serviceLabel(current)}</p>
               </div>
               <Badge variant="success">Dran</Badge>
             </div>
-            {myCurrentEntry && (
-              <div className="flex gap-2">
-                <Button className="flex-1" onClick={handleNext}>Fertig — Nächster</Button>
-                <Button variant="ghost" className="text-red-400" onClick={() => handleNoShow(myCurrentEntry.id)}>
-                  No-Show
-                </Button>
-              </div>
-            )}
+            <div className="flex gap-2">
+              <Button className="flex-1" onClick={handleNext}>Fertig — Nächster</Button>
+              <Button variant="ghost" className="text-red-400" onClick={() => handleNoShow(current.id)}>
+                No-Show
+              </Button>
+            </div>
           </Card>
         ) : (
-          <Card className="text-center py-5">
-            <p className="text-gray-400 text-sm">Kein aktiver Kunde</p>
-            {entries.filter(e => e.staff_id === staffId && e.status === 'waiting').length > 0 && (
-              <Button className="mt-3" onClick={handleNext}>Ersten rufen</Button>
-            )}
-          </Card>
+          <NextUp next={next} onNext={handleNext} onCall={handleCall} />
         )}
 
         {/* Waiting list */}
-        {waiting.length > 0 && (
+        {others.length > 0 && (
           <div>
             <p className="text-xs text-gray-400 uppercase tracking-wide mb-2 px-1">
-              Warteschlange · {waiting.length} wartend
+              Warteschlange · {waitingCount} wartend
             </p>
             <div className="space-y-2">
-              {waiting.map(entry => (
+              {others.map(entry => (
                 <Card key={entry.id} className="py-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-bold text-gray-500 w-5 shrink-0">{entry.position}</span>
+                      <span className="text-sm font-bold text-gray-500 w-5 shrink-0">{entry.place ?? '▸'}</span>
                       {entry.staff && (
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -200,10 +206,10 @@ export default function StaffDashboardPage() {
                         />
                       )}
                       <div>
-                        <p className="text-sm font-medium leading-tight">{entry.services?.name}</p>
+                        <p className="text-sm font-medium leading-tight">{entryTitle(entry)}</p>
                         <p className="text-xs text-gray-400">
                           {entry.staff_id === staffId ? 'Deine Lane' : entry.staff?.name || 'Pool'}
-                          {' · '}~{calcWaitTime(entries, entry.position)} Min.
+                          {' · '}{entry.status === QUEUE_STATUS.IN_SERVICE ? 'gerade dran' : waitLabel(entry)}
                         </p>
                       </div>
                     </div>

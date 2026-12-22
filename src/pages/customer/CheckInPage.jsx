@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getProviderByQrToken } from '../../services/providerService.js'
 import { getServices } from '../../services/catalogService.js'
-import { getPublicStaff, getShortestQueueStaff } from '../../services/staffService.js'
+import { getPublicStaff } from '../../services/staffService.js'
 import { createEntry } from '../../services/queueService.js'
 import { getOrCreateCustomerToken } from '../../utils/qrCodeHelper.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -47,18 +47,11 @@ export default function CheckInPage() {
     setSubmitting(true)
     try {
       const token = getOrCreateCustomerToken()
-      let staffId = selectedStaff
-
-      // Only auto-assign when mode is explicitly 'auto' — 'Egal' stays unassigned until a staff member pulls
-      if (staff.length > 0 && !staffId && provider?.staff_assignment === 'auto') {
-        staffId = await getShortestQueueStaff(provider.id)
-      }
-
       await createEntry({
         providerId: provider.id,
         serviceId: selectedService,
         customerToken: token,
-        staffId,
+        staffId: selectedStaff,
       })
       navigate(`/status/${token}`)
     } catch (e) {

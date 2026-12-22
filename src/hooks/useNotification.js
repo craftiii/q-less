@@ -8,7 +8,9 @@ import { GPS_STATE, ALERT_THRESHOLD_MIN } from '../config/constants.js'
 
 async function fireNotification(waitTimeMin) {
   const title = 'Du bist gleich dran!'
-  const body = `Nur noch ca. ${waitTimeMin} Minute${waitTimeMin !== 1 ? 'n' : ''}. Mach dich auf den Weg!`
+  const body = waitTimeMin < 1
+    ? 'Du bist als Nächstes dran. Bitte komm jetzt in den Laden!'
+    : `Nur noch ca. ${waitTimeMin} Minute${waitTimeMin !== 1 ? 'n' : ''}. Mach dich auf den Weg!`
 
   if (Capacitor.isNativePlatform()) {
     await LocalNotifications.requestPermissions()
@@ -22,11 +24,11 @@ async function fireNotification(waitTimeMin) {
 
 export function useNotification({ waitTimeMin, customerToken, alertSent, providerLat, providerLng, onAlert }) {
   const { gpsState, lat, lng } = useGeoStore()
-  const fired = useRef(alertSent)
+  const fired = useRef(false)
 
   useEffect(() => {
-    if (fired.current) return
-    if (waitTimeMin == null || waitTimeMin <= 0) return
+    if (fired.current || alertSent) return
+    if (waitTimeMin == null) return
 
     let shouldAlert = false
 

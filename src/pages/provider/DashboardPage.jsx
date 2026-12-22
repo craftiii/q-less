@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useProviderStore } from '../../store/providerStore.js'
 import { useQueueStore } from '../../store/queueStore.js'
 import { useQueue } from '../../hooks/useQueue.js'
-import { advanceQueue, removeFromQueue, reassignStaff } from '../../services/queueService.js'
+import { advanceQueue, callEntry, removeFromQueue, reassignStaff } from '../../services/queueService.js'
 import { getActiveStaff } from '../../services/staffService.js'
 import { updateProvider } from '../../services/providerService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -15,20 +16,20 @@ import { Spinner } from '../../components/ui/Spinner.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
 import { StatsBar } from '../../components/provider/StatsBar.jsx'
 import { QUEUE_STATUS } from '../../config/constants.js'
-import { calcWaitTime } from '../../utils/timeCalculator.js'
+import { NextUp } from '../../components/queue/NextUp.jsx'
+import { entryTitle, nextInLane, serviceLabel, waitLabel } from '../../utils/queueLane.js'
 
-function WaitingRow({ entry, laneEntries, staff, onRemove, onReassign }) {
+function WaitingRow({ entry, showPlace = true, staff, onCall, onRemove, onReassign }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const wait = calcWaitTime(laneEntries, entry.position)
 
   return (
     <Card className="py-2.5 relative">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-base font-bold text-gray-200 w-5 text-center shrink-0">{entry.position}</span>
+          <span className="text-base font-bold text-gray-200 w-5 text-center shrink-0">{showPlace ? entry.place : '·'}</span>
           <div>
-            <p className="text-sm font-medium leading-tight">{entry.services?.name}</p>
-            <p className="text-xs text-gray-400">~{wait} Min.</p>
+            <p className="text-sm font-medium leading-tight">{entryTitle(entry)}</p>
+            <p className="text-xs text-gray-400">{waitLabel(entry)}</p>
           </div>
         </div>
         <button
@@ -40,7 +41,15 @@ function WaitingRow({ entry, laneEntries, staff, onRemove, onReassign }) {
 
       {menuOpen && (
         <div className="absolute right-3 top-10 z-10 bg-white border border-gray-200 rounded-xl shadow-lg py-1 min-w-40">
-          {staff.length > 1 && (
+          {onCall && (
+            <button
+              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
+              onClick={() => { onCall(entry.id); setMenuOpen(false) }}
+            >
+              Jetzt drannehmen
+            </button>
+          )}
+          {staff.some(m => m.id !== entry.staff_id) && (
             <>
               <p className="text-xs text-gray-400 px-3 py-1">Zuweisen an</p>
               {staff.map(m => (
@@ -61,7 +70,7 @@ function WaitingRow({ entry, laneEntries, staff, onRemove, onReassign }) {
             className="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-50"
             onClick={() => { onRemove(entry.id); setMenuOpen(false) }}
           >
-            No-Show entfernen
+            {entry.scheduled_at ? 'Termin absagen' : 'No-Show entfernen'}
           </button>
         </div>
       )}
@@ -69,14 +78,15 @@ function WaitingRow({ entry, laneEntries, staff, onRemove, onReassign }) {
   )
 }
 
-function StaffLane({ member, entries, allStaff, onNext, onRemove, onReassign }) {
+function StaffLane({ member, entries, next, allStaff, onNext, onCall, onRemove, onReassign }) {
   const inService = entries.find(e => e.status === QUEUE_STATUS.IN_SERVICE)
   const waiting = entries.filter(e => e.status === QUEUE_STATUS.WAITING)
+  const walkInCount = waiting.filter(e => !e.scheduled_at).length
   const [advancing, setAdvancing] = useState(false)
 
-  async function handleNext() {
+  async function run(action) {
     setAdvancing(true)
-    await onNext(member.id)
+    await action()
     setAdvancing(false)
   }
 
@@ -88,8 +98,8 @@ function StaffLane({ member, entries, allStaff, onNext, onRemove, onReassign }) 
           {member.name.charAt(0).toUpperCase()}
         </div>
         <span className="font-semibold text-sm">{member.name}</span>
-        <Badge color={waiting.length > 0 ? 'blue' : 'gray'} className="ml-auto">
-          {waiting.length} wartend
+        <Badge color={walkInCount > 0 ? 'blue' : 'gray'} className="ml-auto">
+          {walkInCount} wartend
         </Badge>
       </div>
 
@@ -98,31 +108,30 @@ function StaffLane({ member, entries, allStaff, onNext, onRemove, onReassign }) 
           <div className="flex justify-between items-start mb-2">
             <div>
               <p className="text-xs text-gray-400 uppercase tracking-wide text-[11px]">Aktuell</p>
-              <p className="font-medium text-sm">{inService.services?.name}</p>
-              <p className="text-xs text-gray-400">{inService.services?.duration_min} Min.</p>
+              <p className="font-medium text-sm">{entryTitle(inService)}</p>
+              <p className="text-xs text-gray-400">{serviceLabel(inService)}</p>
             </div>
             <Badge color="green">Dran</Badge>
           </div>
-          <Button className="w-full text-sm py-2" onClick={handleNext} disabled={advancing}>
+          <Button className="w-full text-sm py-2" onClick={() => run(() => onNext(member.id))} disabled={advancing}>
             {advancing ? <Spinner size="sm" /> : 'Fertig — Nächster'}
           </Button>
         </Card>
-      ) : waiting.length > 0 ? (
-        <Card>
-          <Button className="w-full text-sm py-2" onClick={handleNext} disabled={advancing}>
-            {advancing ? <Spinner size="sm" /> : 'Ersten aufrufen'}
-          </Button>
-        </Card>
       ) : (
-        <Card><p className="text-center text-gray-400 text-sm py-1">Frei</p></Card>
+        <NextUp
+          next={next}
+          busy={advancing}
+          onNext={() => run(() => onNext(member.id))}
+          onCall={id => run(() => onCall(id, member.id))}
+        />
       )}
 
       {waiting.map(e => (
         <WaitingRow
           key={e.id}
           entry={e}
-          laneEntries={entries}
           staff={allStaff}
+          onCall={inService ? null : id => onCall(id, member.id)}
           onRemove={onRemove}
           onReassign={onReassign}
         />
@@ -132,30 +141,36 @@ function StaffLane({ member, entries, allStaff, onNext, onRemove, onReassign }) 
 }
 
 export default function DashboardPage() {
+  const navigate = useNavigate()
   const { provider, setProvider } = useProviderStore()
   const { entries, loading } = useQueueStore()
   const [staff, setStaff] = useState([])
   const [staffLoading, setStaffLoading] = useState(true)
   const [toast, setToast] = useState(null)
 
-  useQueue(provider?.id, () => setToast('Neuer Kunde in der Warteschlange'))
+  const reload = useQueue(provider?.id, () => setToast('Neuer Kunde in der Warteschlange'))
 
   useEffect(() => {
     if (!provider) return
     getActiveStaff(provider.id).then(setStaff).finally(() => setStaffLoading(false))
   }, [provider])
 
-  async function handleNext(staffId) {
-    await advanceQueue(provider.id, staffId)
+  async function run(action) {
+    try {
+      await action()
+    } catch (e) {
+      setToast(e.message)
+    }
+    await reload()
   }
 
-  async function handleRemove(entryId) {
-    await removeFromQueue(entryId)
-  }
-
-  async function handleReassign(entryId, newStaffId) {
-    await reassignStaff(entryId, newStaffId)
-  }
+  const handleNext = staffId => run(async () => {
+    const called = await advanceQueue(provider.id, staffId)
+    if (!called) setToast('Fertig. Gerade ist niemand dran.')
+  })
+  const handleCall     = (entryId, staffId) => run(() => callEntry(entryId, staffId))
+  const handleRemove   = entryId => run(() => removeFromQueue(entryId))
+  const handleReassign = (entryId, newStaffId) => run(() => reassignStaff(entryId, newStaffId))
 
   async function handleToggleQueue() {
     const updated = await updateProvider(provider.id, { queue_open: !provider.queue_open })
@@ -165,10 +180,9 @@ export default function DashboardPage() {
   const activeEntries = entries.filter(e =>
     e.status === QUEUE_STATUS.WAITING || e.status === QUEUE_STATUS.IN_SERVICE
   )
-  const totalWaiting   = entries.filter(e => e.status === QUEUE_STATUS.WAITING).length
   const totalInService = entries.filter(e => e.status === QUEUE_STATUS.IN_SERVICE).length
   const unassigned     = staff.length > 0
-    ? activeEntries.filter(e => !e.staff_id)
+    ? activeEntries.filter(e => !staff.some(m => m.id === e.staff_id))
     : []
 
   if (loading || staffLoading) return (
@@ -181,7 +195,7 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      {toast && <Toast message={toast} onDone={() => setToast(null)} />}
+      {toast && <Toast key={toast} message={toast} onDone={() => setToast(null)} />}
       <Header title="Warteschlange" action={
         <button
           onClick={handleToggleQueue}
@@ -195,6 +209,12 @@ export default function DashboardPage() {
         </button>
       } />
 
+      <button
+        onClick={() => navigate('/provider/appointments')}
+        className="flex justify-between px-4 py-3 bg-white border-b border-gray-100 text-sm font-medium text-brand-600"
+      >
+        <span>📅 Termine</span><span>Ansehen und eintragen →</span>
+      </button>
       <StatsBar providerId={provider?.id} refreshKey={entries.length} />
       <div className="flex-1 p-4 pb-24 overflow-y-auto space-y-6">
         {staff.length > 0 ? (
@@ -205,8 +225,10 @@ export default function DashboardPage() {
                   key={member.id}
                   member={member}
                   entries={activeEntries.filter(e => e.staff_id === member.id)}
+                  next={nextInLane(activeEntries, member.id)}
                   allStaff={staff}
                   onNext={handleNext}
+                  onCall={handleCall}
                   onRemove={handleRemove}
                   onReassign={handleReassign}
                 />
@@ -220,7 +242,7 @@ export default function DashboardPage() {
                   <WaitingRow
                     key={e.id}
                     entry={e}
-                    laneEntries={unassigned}
+                    showPlace={false}
                     staff={staff}
                     onRemove={handleRemove}
                     onReassign={handleReassign}
@@ -237,8 +259,8 @@ export default function DashboardPage() {
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <p className="text-xs text-gray-400 uppercase tracking-wide text-[11px]">Aktuell</p>
-                    <p className="font-semibold text-sm">{e.services?.name}</p>
-                    <p className="text-xs text-gray-400">{e.services?.duration_min} Min.</p>
+                    <p className="font-semibold text-sm">{entryTitle(e)}</p>
+                    <p className="text-xs text-gray-400">{serviceLabel(e)}</p>
                   </div>
                   <Badge color="green">In Bearbeitung</Badge>
                 </div>
@@ -248,18 +270,20 @@ export default function DashboardPage() {
               </Card>
             ))}
 
-            {totalInService === 0 && totalWaiting > 0 && (
-              <Button className="w-full" onClick={() => handleNext(null)}>
-                Ersten Kunden aufrufen
-              </Button>
+            {totalInService === 0 && activeEntries.length > 0 && (
+              <NextUp
+                next={nextInLane(activeEntries, null)}
+                onNext={() => handleNext(null)}
+                onCall={id => handleCall(id, null)}
+              />
             )}
 
             {activeEntries.filter(e => e.status === QUEUE_STATUS.WAITING).map(e => (
               <WaitingRow
                 key={e.id}
                 entry={e}
-                laneEntries={activeEntries}
                 staff={[]}
+                onCall={totalInService > 0 ? null : id => handleCall(id, null)}
                 onRemove={handleRemove}
                 onReassign={handleReassign}
               />

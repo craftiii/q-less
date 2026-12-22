@@ -44,14 +44,18 @@ CREATE TABLE queue_entries (
   provider_id     UUID NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
   service_id      UUID NOT NULL REFERENCES services(id),
   customer_token  TEXT NOT NULL,         -- anonymous, stored in localStorage + URL
-  position        INTEGER NOT NULL,      -- NEVER write from client, only via DB Function
+  position        INTEGER NOT NULL,      -- order of arrival, NEVER write from client. Shown place comes from plan_queue()
   status          TEXT CHECK (status IN ('waiting', 'in_service', 'done', 'cancelled')) DEFAULT 'waiting',
   checked_in_at   TIMESTAMPTZ DEFAULT now(),
   called_at       TIMESTAMPTZ,           -- nullable, set when provider hits "Next"
   geo_lat         FLOAT,                 -- nullable, last known GPS position
   geo_lng         FLOAT,                 -- nullable
   geo_updated_at  TIMESTAMPTZ,           -- nullable, used for staleness check
-  alert_sent      BOOLEAN DEFAULT false
+  alert_sent      BOOLEAN DEFAULT false,
+  staff_id        UUID REFERENCES staff(id) ON DELETE SET NULL,  -- NULL = "Egal"
+  completed_at    TIMESTAMPTZ,
+  scheduled_at    TIMESTAMPTZ,           -- set = appointment, NULL = walk-in
+  customer_name   TEXT                   -- appointments only, never visible to other customers
 );
 ```
 
@@ -70,46 +74,17 @@ CREATE TABLE catalog_templates (
 
 ## DB Functions (Server-Side Only)
 
-### advance_queue
-Called when provider clicks "Done / Next Customer".
-Recalculates positions with a lock to prevent race conditions.
-Never call position updates from the client.
+Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`.
 
-```sql
-CREATE OR REPLACE FUNCTION advance_queue(p_provider_id UUID)
-RETURNS void AS $$
-BEGIN
-  -- Mark current in_service entry as done
-  UPDATE queue_entries
-  SET status = 'done', called_at = now()
-  WHERE provider_id = p_provider_id
-    AND status = 'in_service';
-
-  -- Pull next waiting customer into service
-  UPDATE queue_entries
-  SET status = 'in_service', called_at = now()
-  WHERE id = (
-    SELECT id FROM queue_entries
-    WHERE provider_id = p_provider_id
-      AND status = 'waiting'
-    ORDER BY position ASC
-    LIMIT 1
-  );
-
-  -- Reindex positions for remaining waiting entries
-  WITH ranked AS (
-    SELECT id, ROW_NUMBER() OVER (ORDER BY position ASC) AS new_pos
-    FROM queue_entries
-    WHERE provider_id = p_provider_id
-      AND status = 'waiting'
-  )
-  UPDATE queue_entries q
-  SET position = r.new_pos
-  FROM ranked r
-  WHERE q.id = r.id;
-END;
-$$ LANGUAGE plpgsql;
-```
+| Function | Who | What |
+|---|---|---|
+| `pick_next_entry` | internal | The one place that decides who is next in a lane |
+| `plan_queue` | internal | Plays the rest of the day through: lane, start time, place, wait_min per entry |
+| `advance_queue` | owner, own lane for staff | Finishes the current customer, calls the next. Returns NULL if nobody fits |
+| `call_queue_entry` | owner, own lane for staff | Calls one specific customer (appointment arrived early) |
+| `create_appointment` | owner, staff for themselves | Rejects overlaps, past times, missing name |
+| `get_queue_board`, `get_appointments` | owner, staff | Today's queue / appointments of one day |
+| `check_in_customer`, `get_customer_entry` | anyone with QR / token | Join the queue / own ticket with place and wait_min |
 
 ---
 
@@ -157,11 +132,13 @@ events:  INSERT, UPDATE
 ---
 
 ## Wait Time Calculation Logic
-(implemented in src/utils/timeCalculator.js)
+Calculated only on the server (`plan_queue`), tested in `tests/queue-plan.test.js` (`npm test`).
 
-total_wait = SUM of (duration_min + buffer_min) for all entries
-             WHERE status = 'waiting' AND position < customer_position
-           + duration_min of currently in_service entry * estimated_remaining_fraction
+1. A due appointment goes before walk-ins.
+2. A walk-in is called only if duration + buffer fits before the next appointment. A shorter service may fill the gap.
+3. Customers who chose this staff member go before "Egal", then order of arrival.
+4. Customers of a paused staff member count as "Egal". Their appointments must be reassigned by the owner.
+5. A service that overruns counts as one more minute.
 
 GPS path (precise):    notify when travel_time_min >= total_wait - ALERT_THRESHOLD_MIN
 Fallback path (no GPS): notify purely time-based at total_wait - ALERT_THRESHOLD_MIN

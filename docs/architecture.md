@@ -70,7 +70,7 @@ q-less/
 
 │   │   ├── useGeolocation.js           # GPS — always handle 3 states: precise / coarse / off
 
-│   │   ├── useWaitTime.js              # Wait time calculation
+│   │   ├── useAppointments.js          # Appointments of one day
 
 │   │   └── useNotification.js          # Alert trigger logic
 
@@ -100,7 +100,7 @@ q-less/
 
 │   ├── utils/
 
-│   │   ├── timeCalculator.js           # Core wait time arithmetic
+│   │   ├── queueLane.js                # Who is next in a lane, labels (wait time itself comes from the DB)
 
 │   │   ├── distanceCalculator.js       # Haversine: GPS → meters → minutes
 
@@ -184,7 +184,7 @@ QR Scan → CheckInPage → queueService.createEntry()
 
 &#x20;                                   ↓
 
-&#x20;             QueueStatusPage ← calculates wait time via useWaitTime
+&#x20;             QueueStatusPage ← place and wait time from get_customer_entry (DB)
 
 &#x20;                                   ↓
 
@@ -202,7 +202,7 @@ DashboardPage → "Done" button → queueService.markDone()
 
 &#x20;                                   ↓
 
-&#x20;                       DB Function recalculates positions
+&#x20;                       DB Function calls the next customer
 
 &#x20;                                   ↓
 

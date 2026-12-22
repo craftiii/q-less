@@ -14,6 +14,7 @@ import CatalogPage from '../pages/provider/CatalogPage.jsx'
 import LibraryPage from '../pages/provider/LibraryPage.jsx'
 import StaffPage from '../pages/provider/StaffPage.jsx'
 import SettingsPage from '../pages/provider/SettingsPage.jsx'
+import AppointmentsPage from '../pages/appointments/AppointmentsPage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
 import SignupPage from '../pages/auth/SignupPage.jsx'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage.jsx'
@@ -143,10 +144,12 @@ export default function AppRouter() {
           <Route path="/provider/library" element={<RequireAdmin><LibraryPage /></RequireAdmin>} />
           <Route path="/provider/staff" element={<RequireAdmin><StaffPage /></RequireAdmin>} />
           <Route path="/provider/settings" element={<RequireAdmin><SettingsPage /></RequireAdmin>} />
+          <Route path="/provider/appointments" element={<RequireAdmin><AppointmentsPage /></RequireAdmin>} />
           <Route path="/account" element={<RequireAdmin><AccountPage /></RequireAdmin>} />
 
           {/* Staff */}
           <Route path="/staff" element={<RequireStaff><StaffDashboardPage /></RequireStaff>} />
+          <Route path="/staff/appointments" element={<RequireStaff><AppointmentsPage /></RequireStaff>} />
           <Route path="/staff/password" element={<RequireStaff allowStartPassword><StaffPasswordPage /></RequireStaff>} />
           <Route path="/staff/profile" element={<RequireStaff><StaffProfilePage /></RequireStaff>} />
 

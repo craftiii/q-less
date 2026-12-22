@@ -101,10 +101,3 @@ export async function updateMyStaffProfile({ name, bio, specialties }) {
   if (error) throw error
   return data
 }
-
-export async function getShortestQueueStaff(providerId) {
-  const { data, error } = await supabase
-    .rpc('get_shortest_queue_staff', { p_provider_id: providerId })
-  if (error) throw error
-  return data
-}

@@ -1,8 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { getEntry, cancelEntry } from '../../services/queueService.js'
-import { useCustomerQueue } from '../../hooks/useCustomerQueue.js'
-import { useWaitTime } from '../../hooks/useWaitTime.js'
 import { useGeolocation } from '../../hooks/useGeolocation.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -57,9 +55,8 @@ export default function QueueStatusPage() {
     return () => clearInterval(timer)
   }, [customerToken])
 
-  useCustomerQueue(entry?.provider_id)
   useGeolocation(gpsEnabled)
-  const waitMin = useWaitTime(entry?.position, entry?.staff_id ?? null)
+  const waitMin = entry?.wait_min
   useNotification({
     waitTimeMin: waitMin,
     customerToken,
@@ -120,7 +117,7 @@ export default function QueueStatusPage() {
             <p className="text-sm opacity-90">Mach dich auf den Weg.</p>
           </div>
         )}
-        <QueuePosition position={entry.position} />
+        <QueuePosition position={entry.place} />
 
         <div className="flex justify-center">
           <WaitTimeBadge minutes={waitMin} />

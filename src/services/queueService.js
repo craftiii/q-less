@@ -18,30 +18,11 @@ export async function getEntry(customerToken) {
   return data
 }
 
-export async function getQueueForProvider(providerId) {
-  const { data, error } = await supabase
-    .from('queue_entries')
-    .select('*, services(name, duration_min, buffer_min), staff(id, name, color)')
-    .eq('provider_id', providerId)
-    .in('status', ['waiting', 'in_service'])
-    .order('position', { ascending: true })
+/** Today's queue for owner and staff, with place and wait time calculated by the server */
+export async function getQueueBoard(providerId) {
+  const { data, error } = await supabase.rpc('get_queue_board', { p_provider_id: providerId })
   if (error) throw error
   return data
-}
-
-/** Queue for a logged-in staff member — no customer tokens or geo data */
-export async function getStaffQueue(providerId) {
-  const { data, error } = await supabase.rpc('get_staff_queue', { p_provider_id: providerId })
-  if (error) throw error
-  return data ?? []
-}
-
-/** Public (anon-safe) queue snapshot for wait-time calculation — no PII exposed */
-export async function getPublicQueue(providerId) {
-  const { data, error } = await supabase.rpc('get_public_queue', { p_provider_id: providerId })
-  if (error) throw error
-  // Returns JSON array; each item uses 'pos' instead of 'position' — normalize here
-  return (data ?? []).map(e => ({ ...e, position: e.pos }))
 }
 
 export async function updateGeo({ customerToken, lat, lng }) {
@@ -56,11 +37,19 @@ export async function markAlertSent(customerToken) {
   if (error) throw error
 }
 
+/** Finishes the current customer and calls the next one. Returns null if nobody fits right now */
 export async function advanceQueue(providerId, staffId = null) {
-  const { error } = await supabase.rpc('advance_queue', {
+  const { data, error } = await supabase.rpc('advance_queue', {
     p_provider_id: providerId,
     p_staff_id: staffId,
   })
+  if (error) throw error
+  return data
+}
+
+/** Calls one specific customer, e.g. an appointment that arrived early */
+export async function callEntry(entryId, staffId = null) {
+  const { error } = await supabase.rpc('call_queue_entry', { p_entry_id: entryId, p_staff_id: staffId })
   if (error) throw error
 }
 
