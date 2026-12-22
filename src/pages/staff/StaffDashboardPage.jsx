@@ -77,6 +77,7 @@ export default function StaffDashboardPage() {
   async function handleNext() {
     try {
       await advanceQueue(providerId, staffId)
+      await loadQueue()
       setToast({ message: 'Nächster Kunde wird gerufen', type: 'success' })
     } catch {
       setToast({ message: 'Fehler beim Weiterschalten', type: 'error' })
@@ -86,6 +87,7 @@ export default function StaffDashboardPage() {
   async function handleNoShow(entryId) {
     try {
       await removeFromQueue(entryId)
+      await loadQueue()
       setToast({ message: 'Kunde entfernt', type: 'success' })
     } catch {
       setToast({ message: 'Fehler', type: 'error' })
@@ -98,7 +100,7 @@ export default function StaffDashboardPage() {
     <AppShell>
       <Header
         title={staffProfile?.name || 'Meine Queue'}
-        right={
+        action={
           <div className="flex gap-3">
             <button onClick={() => navigate('/staff/profile')} className="text-sm text-blue-400">Profil</button>
             <button onClick={() => supabase.auth.signOut()} className="text-sm text-gray-400">Abmelden</button>
@@ -139,7 +141,7 @@ export default function StaffDashboardPage() {
               className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors shrink-0 ${
                 filter === key
                   ? 'bg-blue-500 border-blue-500 text-white'
-                  : 'border-gray-600 text-gray-400 hover:border-gray-400'
+                  : 'border-gray-300 text-gray-600 hover:border-gray-400'
               }`}
             >
               {label}

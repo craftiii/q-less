@@ -43,7 +43,7 @@ export default function StaffProfilePage() {
 
   return (
     <AppShell>
-      <Header title="Mein Profil" back={() => navigate('/staff')} />
+      <Header title="Mein Profil" onBack={() => navigate('/staff')} />
 
       <div className="p-4 space-y-4">
         <Card>
@@ -56,20 +56,20 @@ export default function StaffProfilePage() {
             </div>
             <div>
               <p className="font-semibold">{name}</p>
-              <p className="text-sm text-gray-400">{staffProfile?.email || ''}</p>
+              <p className="text-sm text-gray-400">{staffProfile?.username || staffProfile?.email || ''}</p>
             </div>
           </div>
 
           <label className="block text-xs text-gray-400 mb-1">Name</label>
           <input
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm mb-3"
+            className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 mb-3"
             value={name}
             onChange={e => setName(e.target.value)}
           />
 
           <label className="block text-xs text-gray-400 mb-1">Kurz-Bio</label>
           <textarea
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm resize-none"
+            className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
             rows={3}
             placeholder="Z.B. 10 Jahre Erfahrung, spezialisiert auf…"
             value={bio}
@@ -87,7 +87,7 @@ export default function StaffProfilePage() {
                 className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                   specialties.includes(s)
                     ? 'bg-blue-500 border-blue-500 text-white'
-                    : 'border-gray-600 text-gray-400 hover:border-gray-400'
+                    : 'border-gray-300 text-gray-600 hover:border-gray-400'
                 }`}
               >
                 {s}
@@ -98,6 +98,9 @@ export default function StaffProfilePage() {
 
         <Button className="w-full" onClick={handleSave} disabled={saving}>
           {saving ? 'Speichern…' : 'Profil speichern'}
+        </Button>
+        <Button variant="secondary" className="w-full" onClick={() => navigate('/staff/password')}>
+          Passwort ändern
         </Button>
       </div>
 

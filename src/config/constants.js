@@ -21,3 +21,6 @@ export const PLAN_TYPE = {
   BASIC: 'basic',
   PREMIUM: 'premium',
 }
+
+export const STAFF_LOGIN_DOMAIN = 'internal.qless.cloud' // must match supabase/functions/invite-staff
+export const MIN_PASSWORD_LENGTH = 8

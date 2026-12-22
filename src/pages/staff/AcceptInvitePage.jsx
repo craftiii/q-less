@@ -17,7 +17,8 @@ export default function AcceptInvitePage() {
       const { error } = await supabase.rpc('link_staff_account', { p_staff_id: staffId })
       if (error) { setStatus('error'); return }
       setStatus('done')
-      setTimeout(() => navigate('/staff', { replace: true }), 1500)
+      // Full reload: the role was determined before the account was linked
+      setTimeout(() => window.location.replace('/staff'), 1500)
     }
     link()
   }, [staffId])

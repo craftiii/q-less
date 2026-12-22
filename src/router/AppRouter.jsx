@@ -22,6 +22,7 @@ import OnboardingPage from '../pages/auth/OnboardingPage.jsx'
 import AccountPage from '../pages/auth/AccountPage.jsx'
 import StaffDashboardPage from '../pages/staff/StaffDashboardPage.jsx'
 import StaffProfilePage from '../pages/staff/StaffProfilePage.jsx'
+import StaffPasswordPage from '../pages/staff/StaffPasswordPage.jsx'
 import AcceptInvitePage from '../pages/staff/AcceptInvitePage.jsx'
 
 function AuthLoader({ children }) {
@@ -31,8 +32,15 @@ function AuthLoader({ children }) {
 
   useEffect(() => {
     async function init(session) {
-      if (!session) { setLoading(false); return }
+      if (!session) {
+        // Signed out: clear everything, the next person may use the same tablet
+        setUser(null); setRole(null); setStaffProfile(null); setProvider(null)
+        setLoading(false)
+        return
+      }
 
+      // Different user: hold the routes until the role is known
+      if (useAuthStore.getState().user?.id !== session.user.id) setLoading(true)
       setUser(session.user)
 
       // Check if admin (provider)
@@ -59,14 +67,16 @@ function AuthLoader({ children }) {
         return
       }
 
-      // Neither — send to onboarding (new provider signup)
-      navigate('/onboarding', { replace: true })
+      // Neither — send to onboarding (new provider signup), unless an invite is being accepted
+      if (window.location.pathname !== '/staff/accept-invite') navigate('/onboarding', { replace: true })
       setLoading(false)
     }
 
     supabase.auth.getSession().then(({ data: { session } }) => init(session))
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // Password or e-mail changed: same person, same role — reloading could restore a stale profile
+      if (event === 'USER_UPDATED') { setUser(session.user); return }
       init(session)
     })
 
@@ -92,11 +102,12 @@ function RequireAdmin({ children }) {
   return children
 }
 
-function RequireStaff({ children }) {
-  const { user, role, loading } = useAuthStore()
+function RequireStaff({ children, allowStartPassword = false }) {
+  const { user, role, loading, staffProfile } = useAuthStore()
   if (loading) return null
   if (!user) return <Navigate to="/login" replace />
   if (role === 'admin') return <Navigate to="/provider" replace />
+  if (staffProfile?.must_change_password && !allowStartPassword) return <Navigate to="/staff/password" replace />
   return children
 }
 
@@ -136,6 +147,7 @@ export default function AppRouter() {
 
           {/* Staff */}
           <Route path="/staff" element={<RequireStaff><StaffDashboardPage /></RequireStaff>} />
+          <Route path="/staff/password" element={<RequireStaff allowStartPassword><StaffPasswordPage /></RequireStaff>} />
           <Route path="/staff/profile" element={<RequireStaff><StaffProfilePage /></RequireStaff>} />
 
           <Route path="/" element={<RootRedirect />} />

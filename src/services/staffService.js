@@ -49,28 +49,49 @@ export async function updateStaffMember(staffId, updates) {
   return data
 }
 
-export async function deleteStaffMember(staffId) {
-  const { error } = await supabase.from('staff').delete().eq('id', staffId)
-  if (error) throw error
-}
-
 export async function suspendStaffMember(staffId, suspended) {
   const { error } = await supabase.from('staff').update({ is_suspended: suspended }).eq('id', staffId)
   if (error) throw error
 }
 
-export async function inviteStaffMember(staffId, email, name, mode = 'invite', password = null) {
+/** Staff logins are managed by the edge function — creating or resetting them needs the service key */
+async function callStaffAccount(payload) {
   const { data: { session } } = await supabase.auth.getSession()
   const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/invite-staff`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${session.access_token}`,
+      'Authorization': `Bearer ${session?.access_token}`,
     },
-    body: JSON.stringify({ staff_id: staffId, email, name, mode, password }),
+    body: JSON.stringify(payload),
   })
-  if (!res.ok) throw new Error(await res.text())
-  return res.json()
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error ?? 'Das hat nicht geklappt. Bitte noch einmal versuchen.')
+  }
+}
+
+export const createStaffLogin = (staffId, username, password) =>
+  callStaffAccount({ mode: 'create', staff_id: staffId, username, password })
+
+export const resetStaffPassword = (staffId, password) =>
+  callStaffAccount({ mode: 'reset', staff_id: staffId, password })
+
+export const inviteStaffMember = (staffId, email) =>
+  callStaffAccount({ mode: 'invite', staff_id: staffId, email })
+
+export const deleteStaffMember = (staffId) =>
+  callStaffAccount({ mode: 'delete', staff_id: staffId })
+
+export async function changeMyStaffPassword(password) {
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) {
+    if (error.code === 'same_password') throw new Error('Bitte ein anderes Passwort als das bisherige wählen.')
+    if (error.code === 'weak_password') throw new Error('Das Passwort ist zu schwach.')
+    throw new Error('Das Passwort konnte nicht gespeichert werden.')
+  }
+  const { error: confirmError } = await supabase.rpc('confirm_my_password_change')
+  if (confirmError) throw new Error('Passwort gespeichert, aber die Bestätigung fehlt. Bitte neu anmelden.')
 }
 
 export async function updateMyStaffProfile({ name, bio, specialties }) {

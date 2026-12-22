@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react'
 import { useProviderStore } from '../../store/providerStore.js'
 import {
   getStaff, createStaffMember, updateStaffMember,
-  inviteStaffMember, suspendStaffMember, deleteStaffMember,
+  createStaffLogin, resetStaffPassword, inviteStaffMember,
+  suspendStaffMember, deleteStaffMember,
 } from '../../services/staffService.js'
 import { updateProvider } from '../../services/providerService.js'
+import { generateStartPassword, suggestUsername } from '../../utils/staffLogin.js'
+import { MIN_PASSWORD_LENGTH } from '../../config/constants.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
@@ -69,10 +72,12 @@ function StaffForm({ onSave, onCancel }) {
 }
 
 // ── Account setup modal ─────────────────────────────────────────────
-function AccountModal({ member, onClose, onSuccess }) {
-  const [mode, setMode]       = useState(null)      // null | 'create' | 'invite'
-  const [email, setEmail]     = useState('')
-  const [password, setPassword] = useState('')
+function AccountModal({ member, providerName, onClose, onSuccess }) {
+  const isReset = Boolean(member.username)
+  const [mode, setMode]       = useState(isReset ? 'reset' : null) // null | 'create' | 'invite' | 'reset'
+  const [email, setEmail]     = useState(member.email ?? '')
+  const [username, setUsername] = useState(member.username ?? suggestUsername(member.name, providerName))
+  const [password, setPassword] = useState(generateStartPassword)
   const [saving, setSaving]   = useState(false)
   const [error, setError]     = useState(null)
   const [done, setDone]       = useState(false)
@@ -82,7 +87,9 @@ function AccountModal({ member, onClose, onSuccess }) {
     setSaving(true)
     setError(null)
     try {
-      await inviteStaffMember(member.id, mode === 'invite' ? email : null, member.name, mode, password)
+      if (mode === 'invite') await inviteStaffMember(member.id, email)
+      else if (mode === 'reset') await resetStaffPassword(member.id, password)
+      else await createStaffLogin(member.id, username, password)
       setDone(true)
       onSuccess()
     } catch (err) {
@@ -92,27 +99,39 @@ function AccountModal({ member, onClose, onSuccess }) {
     }
   }
 
+  const input = 'w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm'
+
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4">
       <div className="w-full max-w-md bg-white rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <p className="font-semibold">Account für {member.name}</p>
-          <button onClick={onClose} className="text-gray-400 text-lg">✕</button>
+          <p className="font-semibold">{isReset ? 'Neues Passwort' : 'Login'} für {member.name}</p>
+          <button onClick={onClose} className="text-gray-400 text-lg" aria-label="Schließen">✕</button>
         </div>
 
         {done ? (
-          <div className="text-center py-4 space-y-2">
-            <p className="text-3xl">✅</p>
-            <p className="font-medium">
-              {mode === 'invite' ? 'Einladung verschickt!' : 'Konto erstellt!'}
-            </p>
-            {mode === 'create' && (
-              <p className="text-sm text-gray-500">
-                Zugangsdaten an {member.name} weitergeben:<br />
-                <strong>Passwort:</strong> {password}
-              </p>
+          <div className="space-y-4">
+            {mode === 'invite' ? (
+              <p className="text-sm text-gray-600">Einladung an <strong>{email}</strong> verschickt.</p>
+            ) : (
+              <>
+                <p className="text-sm text-gray-600">
+                  Gib {member.name} diese Zugangsdaten. Das Passwort siehst du nur jetzt.
+                </p>
+                <dl className="rounded-xl bg-gray-50 p-4 space-y-3">
+                  <div>
+                    <dt className="text-xs text-gray-500">Benutzername</dt>
+                    <dd className="font-mono text-lg break-all">{username}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-gray-500">Startpasswort</dt>
+                    <dd className="font-mono text-lg break-all">{password}</dd>
+                  </div>
+                </dl>
+                <p className="text-xs text-gray-500">Beim nächsten Login vergibt {member.name} ein eigenes Passwort.</p>
+              </>
             )}
-            <Button className="w-full mt-2" onClick={onClose}>Fertig</Button>
+            <Button className="w-full" onClick={onClose}>Fertig</Button>
           </div>
         ) : !mode ? (
           <div className="space-y-3">
@@ -121,45 +140,58 @@ function AccountModal({ member, onClose, onSuccess }) {
               onClick={() => setMode('create')}
               className="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-blue-400 transition-colors"
             >
-              <p className="font-medium text-sm">🔑 Benutzername + Passwort</p>
-              <p className="text-xs text-gray-500 mt-0.5">Kein E-Mail-Konto nötig. Du vergibst das Passwort und gibst es weiter.</p>
+              <p className="font-medium text-sm">Benutzername + Passwort</p>
+              <p className="text-xs text-gray-500 mt-0.5">Keine E-Mail nötig. Du gibst die Zugangsdaten weiter.</p>
             </button>
             <button
               onClick={() => setMode('invite')}
               className="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-blue-400 transition-colors"
             >
-              <p className="font-medium text-sm">✉️ Per E-Mail einladen</p>
-              <p className="text-xs text-gray-500 mt-0.5">Mitarbeiter bekommt einen Link und setzt Passwort selbst.</p>
+              <p className="font-medium text-sm">Per E-Mail einladen</p>
+              <p className="text-xs text-gray-500 mt-0.5">Mitarbeiter bekommt einen Link per E-Mail.</p>
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
-            <button type="button" onClick={() => setMode(null)}
-              className="text-xs text-gray-400 hover:text-gray-600">← Zurück</button>
+            {!isReset && (
+              <button type="button" onClick={() => { setMode(null); setError(null) }}
+                className="text-xs text-gray-400 hover:text-gray-600">← Zurück</button>
+            )}
 
-            {mode === 'invite' && (
+            {mode === 'invite' ? (
               <input
-                type="email" required placeholder="E-Mail-Adresse"
-                className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm"
+                type="email" required placeholder="E-Mail-Adresse" className={input}
                 value={email} onChange={e => setEmail(e.target.value)}
               />
-            )}
-            {mode === 'create' && (
-              <div>
-                <input
-                  type="text" required placeholder="Passwort vergeben"
-                  className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm"
-                  value={password} onChange={e => setPassword(e.target.value)}
-                  minLength={8}
-                />
-                <p className="text-xs text-gray-400 mt-1">Mindestens 8 Zeichen</p>
-              </div>
+            ) : (
+              <>
+                {mode === 'create' && (
+                  <div>
+                    <label htmlFor="staff-username" className="block text-xs text-gray-500 mb-1">Benutzername</label>
+                    <input
+                      id="staff-username" type="text" required minLength={3} maxLength={40} className={input}
+                      autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                      value={username} onChange={e => setUsername(e.target.value.trim().toLowerCase())}
+                    />
+                  </div>
+                )}
+                <div>
+                  <label htmlFor="staff-password" className="block text-xs text-gray-500 mb-1">Startpasswort</label>
+                  <input
+                    id="staff-password" type="text" required minLength={MIN_PASSWORD_LENGTH} className={input}
+                    autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
+                    value={password} onChange={e => setPassword(e.target.value)}
+                  />
+                </div>
+              </>
             )}
 
-            {error && <p className="text-xs text-red-500">{error}</p>}
+            {error && <p className="text-sm text-red-600">{error}</p>}
 
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving ? <Spinner size="sm" /> : mode === 'invite' ? 'Einladung senden' : 'Konto erstellen'}
+              {saving ? <Spinner size="sm" />
+                : mode === 'invite' ? 'Einladung senden'
+                : mode === 'reset' ? 'Passwort zurücksetzen' : 'Login anlegen'}
             </Button>
           </form>
         )}
@@ -203,7 +235,12 @@ export default function StaffPage() {
 
   async function handleDelete(member) {
     if (!confirm(`${member.name} wirklich löschen? Der Login wird entfernt.`)) return
-    await deleteStaffMember(member.id)
+    try {
+      await deleteStaffMember(member.id)
+    } catch (err) {
+      setToast({ message: err.message, type: 'error' })
+      return
+    }
     setStaff(prev => prev.filter(x => x.id !== member.id))
     setToast({ message: `${member.name} gelöscht`, type: 'success' })
   }
@@ -216,8 +253,10 @@ export default function StaffPage() {
   }
 
   function inviteStatus(member) {
+    if (member.invite_status === 'accepted') return member.must_change_password
+      ? <Badge color="yellow">Startpasswort</Badge>
+      : <Badge color="green">Login aktiv</Badge>
     if (!member.email) return null
-    if (member.invite_status === 'accepted') return <Badge color="green">Aktiv</Badge>
     return <Badge color="yellow">Einladung ausstehend</Badge>
   }
 
@@ -272,6 +311,7 @@ export default function StaffPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm">{member.name}</p>
+                    {member.username && <p className="text-xs text-gray-500 truncate">{member.username}</p>}
                     <div className="flex gap-1 mt-0.5 flex-wrap items-center">
                       {!member.is_active && <Badge color="gray">Inaktiv</Badge>}
                       {member.is_suspended && <Badge color="red">Gesperrt</Badge>}
@@ -285,7 +325,7 @@ export default function StaffPage() {
                         onClick={() => setAccountModal(member)}
                         className="text-blue-500 font-medium hover:text-blue-700"
                       >
-                        {member.email ? 'Erneut einladen' : 'Account einrichten'}
+                        Login einrichten
                       </button>
                     ) : (
                       <button
@@ -293,6 +333,11 @@ export default function StaffPage() {
                         className={member.is_suspended ? 'text-green-600 hover:text-green-800' : 'hover:text-gray-600'}
                       >
                         {member.is_suspended ? 'Entsperren' : 'Sperren'}
+                      </button>
+                    )}
+                    {member.username && (
+                      <button onClick={() => setAccountModal(member)} className="hover:text-gray-600">
+                        Neues Passwort
                       </button>
                     )}
                     <button
@@ -317,6 +362,7 @@ export default function StaffPage() {
       {accountModal && (
         <AccountModal
           member={accountModal}
+          providerName={provider.name}
           onClose={() => setAccountModal(null)}
           onSuccess={() => getStaff(provider.id).then(setStaff)}
         />
