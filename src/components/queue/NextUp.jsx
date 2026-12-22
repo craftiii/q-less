@@ -5,18 +5,18 @@ import { entryTitle, isUpcomingAppointment } from '../../utils/queueLane.js'
 
 /** Free lane: who comes next and the button to call them */
 export function NextUp({ next, busy, onNext, onCall }) {
-  if (!next) return <Card><p className="text-center text-gray-400 text-sm py-1">Frei</p></Card>
+  if (!next) return (
+    <div className="rounded-2xl border-2 border-dashed border-gray-300 py-6 text-center font-medium text-gray-500">Frei</div>
+  )
 
   const upcoming = isUpcomingAppointment(next)
   return (
-    <Card>
-      <p className="text-xs text-gray-400 mb-2">
-        {upcoming ? 'Frei bis zum Termin ' : 'Als Nächstes: '}
-        <span className="font-medium text-gray-700">{entryTitle(next)}</span>
-      </p>
+    <Card className="p-5">
+      <p className="text-sm text-gray-500">{upcoming ? 'Frei bis zum Termin' : 'Als Nächstes'}</p>
+      <p className="mb-4 text-xl font-extrabold leading-tight">{entryTitle(next)}</p>
       <Button
         variant={upcoming ? 'secondary' : 'primary'}
-        className="w-full text-sm py-2"
+        className="w-full"
         onClick={() => (upcoming ? onCall(next.id) : onNext())}
         disabled={busy}
       >

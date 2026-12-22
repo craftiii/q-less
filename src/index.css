@@ -7,6 +7,72 @@
     height: 100%;
   }
   body {
-    @apply bg-gray-50 text-gray-900 font-sans;
+    @apply bg-gray-50 text-gray-900 font-sans antialiased;
+  }
+  button, a, input, select, textarea {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
+  }
+}
+
+@layer components {
+  /* 16px text: iPhones zoom into smaller inputs */
+  .field {
+    @apply w-full min-h-12 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 placeholder:text-gray-400;
+  }
+  .field-label {
+    @apply block text-sm font-medium text-gray-700 mb-1;
+  }
+  .section-label {
+    @apply text-sm font-semibold text-gray-600;
+  }
+  .row-action {
+    @apply inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 rounded-lg px-2.5 text-sm font-medium text-brand-600 hover:bg-gray-100 disabled:opacity-30;
+  }
+  .chip {
+    @apply shrink-0 min-h-10 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors;
+  }
+  .chip-on {
+    @apply bg-brand-500 border-brand-500 text-white;
+  }
+  .chip-off {
+    @apply bg-white border-gray-300 text-gray-700 hover:border-gray-400;
+  }
+
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Colour band across the whole screen although the content sits in a centred column */
+  .bleed {
+    box-shadow: 0 0 0 100vmax var(--bleed);
+    clip-path: inset(0 -100vmax);
+  }
+
+  /* Tear line of a ticket. --ground is the colour behind the ticket */
+  .perforation {
+    position: relative;
+    border-top: 2px dashed rgb(5 42 44 / 0.35);
+    margin-inline: 1.25rem;
+  }
+  .perforation::before,
+  .perforation::after {
+    content: '';
+    position: absolute;
+    top: -0.8125rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--ground);
+  }
+  .perforation::before { left: -2rem; }
+  .perforation::after  { right: -2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0.01ms !important;
   }
 }

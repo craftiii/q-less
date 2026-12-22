@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BookOpen, ChevronDown, ChevronRight, ChevronUp, Plus } from 'lucide-react'
 import { useProviderStore } from '../../store/providerStore.js'
 import { getAllServices, createService, updateService } from '../../services/catalogService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -26,22 +27,22 @@ function ServiceForm({ initial, onSave, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3 pt-2">
       <input
-        className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-        placeholder="Name (z.B. Haarschnitt)" value={name}
+        className="field"
+        placeholder="Name, z.B. Haarschnitt" value={name}
         onChange={e => setName(e.target.value)} required
       />
       <div className="flex gap-2">
         <div className="flex-1">
-          <label className="block text-xs text-gray-500 mb-1">Dauer (Min.)</label>
+          <label className="field-label">Dauer (Min.)</label>
           <input type="number" min="1"
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="field"
             value={duration} onChange={e => setDuration(e.target.value)} required
           />
         </div>
         <div className="flex-1">
-          <label className="block text-xs text-gray-500 mb-1">Pause danach (Min.)</label>
+          <label className="field-label">Pause danach (Min.)</label>
           <input type="number" min="0"
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="field"
             value={buffer} onChange={e => setBuffer(e.target.value)}
           />
         </div>
@@ -60,37 +61,23 @@ function ServiceForm({ initial, onSave, onCancel }) {
 
 function ServiceRow({ service, index, total, onEdit, onToggle, onMove }) {
   return (
-    <Card className={service.is_active ? '' : 'opacity-50'}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0">
+    <Card className="pb-1.5">
+      <div className="flex items-center gap-2">
+        <div className={`flex-1 min-w-0 ${service.is_active ? '' : 'opacity-60'}`}>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-medium text-sm">{service.name}</span>
+            <span className="text-lg font-semibold leading-snug">{service.name}</span>
             {!service.is_active && <Badge color="gray">Inaktiv</Badge>}
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-sm text-gray-500">
             {service.duration_min} Min.{service.buffer_min > 0 ? ` + ${service.buffer_min} Min. Pause` : ''}
           </p>
         </div>
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={() => onMove(index, -1)} disabled={index === 0}
-            className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-20 text-gray-500 text-xs"
-            aria-label="Nach oben"
-          >▲</button>
-          <button
-            onClick={() => onMove(index, 1)} disabled={index === total - 1}
-            className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-20 text-gray-500 text-xs"
-            aria-label="Nach unten"
-          >▼</button>
-          <button
-            onClick={() => onEdit(service)}
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 text-xs font-medium"
-          >Bearbeiten</button>
-          <button
-            onClick={() => onToggle(service)}
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 text-xs font-medium"
-          >{service.is_active ? 'Pausieren' : 'Aktivieren'}</button>
-        </div>
+        <button onClick={() => onMove(index, -1)} disabled={index === 0} className="row-action" aria-label="Nach oben"><ChevronUp size={22} /></button>
+        <button onClick={() => onMove(index, 1)} disabled={index === total - 1} className="row-action -ml-2 -mr-2" aria-label="Nach unten"><ChevronDown size={22} /></button>
+      </div>
+      <div className="mt-2 -mx-2.5 flex border-t border-gray-100 pt-1">
+        <button onClick={() => onEdit(service)} className="row-action">Bearbeiten</button>
+        <button onClick={() => onToggle(service)} className="row-action">{service.is_active ? 'Pausieren' : 'Aktivieren'}</button>
       </div>
     </Card>
   )
@@ -147,24 +134,29 @@ export default function CatalogPage() {
     ])
   }
 
-  const activeCount = services.filter(s => s.is_active).length
-
   return (
     <AppShell>
       <Header
-        title={`Leistungen ${activeCount > 0 ? `(${activeCount})` : ''}`}
+        title="Leistungen"
         action={
-          <Button variant="ghost" className="text-brand-500 font-semibold" onClick={() => { setShowAdd(v => !v); setEditing(null) }}>
-            {showAdd ? 'Abbrechen' : '+ Neu'}
+          <Button variant="onDark" className="!min-h-11 px-4 text-sm" onClick={() => { setShowAdd(v => !v); setEditing(null) }}>
+            {showAdd ? 'Abbrechen' : <><Plus size={18} aria-hidden="true" />Neu</>}
           </Button>
         }
       />
-      <div className="flex-1 p-4 space-y-3 pb-24">
+      <div className="flex-1 p-4 space-y-3">
         {showAdd && (
           <Card className="border-brand-200 bg-brand-50">
-            <p className="text-sm font-medium text-brand-700 mb-1">Neue Leistung</p>
+            <p className="text-lg font-bold">Neue Leistung</p>
             <ServiceForm onSave={handleAdd} onCancel={() => setShowAdd(false)} />
           </Card>
+        )}
+
+        {services.length > 0 && !showAdd && (
+          <Link to="/provider/library" className="flex min-h-12 items-center gap-3 rounded-2xl bg-brand-100 px-4 font-semibold text-brand-700">
+            <BookOpen size={20} aria-hidden="true" />Aus Bibliothek wählen
+            <ChevronRight size={20} className="ml-auto" aria-hidden="true" />
+          </Link>
         )}
 
         {loading && <div className="flex justify-center py-8"><Spinner /></div>}
@@ -172,7 +164,7 @@ export default function CatalogPage() {
         {services.map((s, i) => (
           editing?.id === s.id ? (
             <Card key={s.id} className="border-brand-200">
-              <p className="text-sm font-medium text-gray-700 mb-1">Bearbeiten</p>
+              <p className="text-lg font-bold">Bearbeiten</p>
               <ServiceForm initial={s} onSave={handleEdit} onCancel={() => setEditing(null)} />
             </Card>
           ) : (
@@ -190,7 +182,7 @@ export default function CatalogPage() {
 
         {!loading && services.length === 0 && !showAdd && (
           <div className="text-center py-16 space-y-3">
-            <p className="text-gray-400">Noch keine Leistungen.</p>
+            <p className="text-lg text-gray-500">Noch keine Leistungen.</p>
             <Button onClick={() => setShowAdd(true)}>Manuell anlegen</Button>
             <div>
               <Link to="/provider/library">

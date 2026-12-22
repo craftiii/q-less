@@ -1,28 +1,30 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Check, Plus, X } from 'lucide-react'
 import { supabase } from '../../services/supabase.js'
 import { useProviderStore } from '../../store/providerStore.js'
 import { createService } from '../../services/catalogService.js'
 import { createStaffMember } from '../../services/staffService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { Logo } from '../../components/layout/Logo.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 
 const STEPS = ['Betrieb', 'Leistungen', 'Team', 'Fertig']
 
-const COLORS = ['#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899']
+const COLORS = ['#1d6fd1','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899']
 
 function StepIndicator({ current }) {
   return (
     <div className="flex items-center justify-center gap-2 mb-6">
       {STEPS.map((label, i) => (
         <div key={label} className="flex items-center gap-2">
-          <div className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold transition-colors ${
+          <div className={`flex items-center justify-center w-9 h-9 rounded-full text-sm font-bold transition-colors ${
             i < current ? 'bg-brand-500 text-white'
-            : i === current ? 'bg-brand-100 text-brand-600 ring-2 ring-brand-500'
+            : i === current ? 'bg-ticket-400 text-brand-900'
             : 'bg-gray-100 text-gray-400'
-          }`}>{i < current ? '✓' : i + 1}</div>
+          }`}>{i < current ? <Check size={16} strokeWidth={3} /> : i + 1}</div>
           {i < STEPS.length - 1 && <div className={`w-6 h-0.5 ${i < current ? 'bg-brand-500' : 'bg-gray-200'}`} />}
         </div>
       ))}
@@ -55,28 +57,28 @@ function StepBetrieb({ onNext }) {
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <h2 className="text-xl font-bold">Dein Betrieb</h2>
+        <h2 className="text-2xl font-extrabold">Dein Betrieb</h2>
         <p className="text-sm text-gray-500 mt-1">Wie heißt dein Betrieb?</p>
       </div>
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+            <label className="field-label">Name</label>
             <input
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field"
               placeholder="z.B. Friseur Müller" value={name}
               onChange={e => setName(e.target.value)} required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Adresse <span className="text-gray-400 font-normal">(optional)</span></label>
+            <label className="field-label">Adresse <span className="text-gray-400 font-normal">(optional)</span></label>
             <input
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field"
               placeholder="Musterstraße 1, 12345 Stadt" value={address}
               onChange={e => setAddress(e.target.value)}
             />
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-700">{error}</p>}
           <Button type="submit" className="w-full" disabled={saving}>
             {saving ? <Spinner size="sm" /> : 'Weiter'}
           </Button>
@@ -111,27 +113,27 @@ function StepLeistungen({ onNext, onSkip }) {
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <h2 className="text-xl font-bold">Leistungen anlegen</h2>
+        <h2 className="text-2xl font-extrabold">Leistungen anlegen</h2>
         <p className="text-sm text-gray-500 mt-1">Was bietest du an? Kannst du später ergänzen.</p>
       </div>
       <div className="space-y-2">
         {services.map((s, i) => (
           <Card key={i} className="flex gap-2 items-center">
             <input
-              className="flex-1 rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field flex-1"
               placeholder="Name" value={s.name} onChange={e => updateRow(i, 'name', e.target.value)}
             />
             <input
               type="number" min="1"
-              className="w-20 rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field !w-24 shrink-0"
               placeholder="Min." value={s.duration} onChange={e => updateRow(i, 'duration', e.target.value)}
             />
             {services.length > 1 && (
-              <button onClick={() => removeRow(i)} className="text-gray-300 hover:text-red-400 text-lg leading-none px-1">×</button>
+              <button onClick={() => removeRow(i)} className="row-action shrink-0 -mx-2" aria-label="Zeile entfernen"><X size={20} /></button>
             )}
           </Card>
         ))}
-        <button onClick={addRow} className="text-sm text-brand-500 hover:underline px-1">+ Zeile hinzufügen</button>
+        <button onClick={addRow} className="row-action -ml-1"><Plus size={18} aria-hidden="true" />Zeile hinzufügen</button>
       </div>
       <div className="flex gap-2">
         <Button className="flex-1" onClick={handleSave} disabled={saving}>
@@ -168,29 +170,29 @@ function StepTeam({ onNext, onSkip }) {
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <h2 className="text-xl font-bold">Dein Team</h2>
+        <h2 className="text-2xl font-extrabold">Dein Team</h2>
         <p className="text-sm text-gray-500 mt-1">Mitarbeiter anlegen — oder später in den Einstellungen.</p>
       </div>
       <div className="space-y-2">
         {members.map((m, i) => (
-          <Card key={i} className="flex gap-2 items-center">
+          <Card key={i} className="flex flex-wrap gap-2 items-center">
             <input
-              className="flex-1 rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field !w-auto flex-1"
               placeholder="Name" value={m.name} onChange={e => updateRow(i, 'name', e.target.value)}
             />
-            <div className="flex gap-1">
+            <div className="order-last flex w-full gap-1">
               {COLORS.map(c => (
-                <button key={c} type="button" onClick={() => updateRow(i, 'color', c)}
-                  className={`w-5 h-5 rounded-full border-2 transition-all ${m.color === c ? 'border-gray-700 scale-110' : 'border-transparent'}`}
+                <button key={c} type="button" onClick={() => updateRow(i, 'color', c)} aria-label={`Farbe ${c}`} aria-pressed={m.color === c}
+                  className={`w-9 h-9 rounded-full border-4 transition-all ${m.color === c ? 'border-gray-800' : 'border-white'}`}
                   style={{ background: c }} />
               ))}
             </div>
             {members.length > 1 && (
-              <button onClick={() => removeRow(i)} className="text-gray-300 hover:text-red-400 text-lg leading-none px-1">×</button>
+              <button onClick={() => removeRow(i)} className="row-action shrink-0 -mx-2" aria-label="Zeile entfernen"><X size={20} /></button>
             )}
           </Card>
         ))}
-        <button onClick={addRow} className="text-sm text-brand-500 hover:underline px-1">+ Mitarbeiter hinzufügen</button>
+        <button onClick={addRow} className="row-action -ml-1"><Plus size={18} aria-hidden="true" />Mitarbeiter hinzufügen</button>
       </div>
       <div className="flex gap-2">
         <Button className="flex-1" onClick={handleSave} disabled={saving}>
@@ -209,8 +211,8 @@ function StepFertig({ onFinish }) {
 
   return (
     <div className="space-y-4 text-center">
-      <div className="text-5xl">🎉</div>
-      <h2 className="text-xl font-bold">Alles bereit!</h2>
+      <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-ticket-400 text-brand-900"><Check size={40} strokeWidth={3} aria-hidden="true" /></span>
+      <h2 className="text-2xl font-extrabold">Alles bereit!</h2>
       <p className="text-sm text-gray-500">Dein Q-Less-Portal ist eingerichtet. Teile den Check-in Link mit deinen Kunden.</p>
       <Card>
         <p className="text-xs text-gray-400 mb-1">Dein Check-in Link</p>
@@ -231,11 +233,9 @@ export default function OnboardingPage() {
 
   return (
     <AppShell>
-      <div className="flex-1 flex flex-col items-center justify-start p-6 pt-10">
-        <div className="w-full max-w-sm space-y-2">
-          <div className="text-center mb-2">
-            <h1 className="text-2xl font-black text-brand-500">Q-Less</h1>
-          </div>
+      <header className="bleed bg-brand-700 px-5 py-6" style={{ '--bleed': '#083c3f' }}><Logo /></header>
+      <div className="flex-1 px-5 py-6">
+        <div className="w-full space-y-2">
           <StepIndicator current={step} />
           {step === 0 && <StepBetrieb onNext={() => setStep(1)} />}
           {step === 1 && <StepLeistungen onNext={() => setStep(2)} onSkip={() => setStep(2)} />}

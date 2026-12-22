@@ -12,7 +12,7 @@ import { Spinner } from '../../components/ui/Spinner.jsx'
 function Section({ title, children }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-1">{title}</p>
+      <p className="section-label px-1">{title}</p>
       {children}
     </div>
   )
@@ -65,12 +65,12 @@ export default function AccountPage() {
 
   return (
     <AppShell>
-      <Header title="Konto" />
-      <div className="flex-1 p-4 space-y-6 pb-24">
+      <Header title="Konto" onBack={() => navigate('/provider/settings')} />
+      <div className="flex-1 p-4 space-y-6">
 
         <Section title="Aktuelle E-Mail">
           <Card>
-            <p className="text-sm text-gray-700">{user?.email}</p>
+            <p className="break-all">{user?.email}</p>
           </Card>
         </Section>
 
@@ -79,10 +79,10 @@ export default function AccountPage() {
             <form onSubmit={handleEmailChange} className="space-y-3">
               <input
                 type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} required
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 placeholder="Neue E-Mail-Adresse"
               />
-              {emailMsg && <p className={`text-sm ${emailMsg.ok ? 'text-green-600' : 'text-red-600'}`}>{emailMsg.text}</p>}
+              {emailMsg && <p className={`text-sm ${emailMsg.ok ? 'text-green-700' : 'text-red-700'}`}>{emailMsg.text}</p>}
               <Button type="submit" variant="secondary" className="w-full" disabled={saving}>
                 E-Mail ändern
               </Button>
@@ -95,20 +95,20 @@ export default function AccountPage() {
             <form onSubmit={handlePasswordChange} className="space-y-3">
               <input
                 type="password" value={currentPw} onChange={e => setCurrentPw(e.target.value)} required
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 placeholder="Aktuelles Passwort"
               />
               <input
                 type="password" value={newPw} onChange={e => setNewPw(e.target.value)} required
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 placeholder="Neues Passwort (min. 8 Zeichen)"
               />
               <input
                 type="password" value={confirmPw} onChange={e => setConfirmPw(e.target.value)} required
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 placeholder="Wiederholen"
               />
-              {pwMsg && <p className={`text-sm ${pwMsg.ok ? 'text-green-600' : 'text-red-600'}`}>{pwMsg.text}</p>}
+              {pwMsg && <p className={`text-sm ${pwMsg.ok ? 'text-green-700' : 'text-red-700'}`}>{pwMsg.text}</p>}
               <Button type="submit" variant="secondary" className="w-full" disabled={saving}>
                 {saving ? <Spinner size="sm" /> : 'Passwort ändern'}
               </Button>
@@ -122,7 +122,7 @@ export default function AccountPage() {
           </Button>
         </Section>
 
-        <Section title="Gefahrenzone">
+        <Section title="Konto löschen">
           <Button variant="danger" className="w-full" onClick={handleDelete}>
             Konto löschen
           </Button>

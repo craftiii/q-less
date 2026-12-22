@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
+import { Check, CircleAlert } from 'lucide-react'
 import { supabase } from '../../services/supabase.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { StateMessage } from '../../components/ui/StateMessage.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 
@@ -24,19 +26,19 @@ export default function AcceptInvitePage() {
   }, [staffId])
 
   return (
-    <AppShell>
-      <div className="flex flex-col items-center justify-center h-screen gap-4 px-6 text-center">
-        {status === 'linking' && <><Spinner size="lg" /><p className="text-gray-400">Konto wird verknüpft…</p></>}
-        {status === 'done' && <><p className="text-2xl">✅</p><p className="font-semibold">Willkommen im Team!</p><p className="text-gray-400 text-sm">Du wirst weitergeleitet…</p></>}
-        {status === 'error' && (
-          <>
-            <p className="text-2xl">❌</p>
-            <p className="font-semibold">Verknüpfung fehlgeschlagen</p>
-            <p className="text-gray-400 text-sm">Der Einladungslink ist ungültig oder abgelaufen.</p>
-            <Button onClick={() => navigate('/login')}>Zum Login</Button>
-          </>
-        )}
-      </div>
+    <AppShell tone="dark">
+      {status === 'linking' && <StateMessage title="Konto wird verknüpft…"><Spinner size="lg" /></StateMessage>}
+      {status === 'done' && (
+        <StateMessage icon={Check} title="Willkommen im Team!">
+          <p className="text-brand-100">Du wirst weitergeleitet…</p>
+        </StateMessage>
+      )}
+      {status === 'error' && (
+        <StateMessage icon={CircleAlert} title="Verknüpfung fehlgeschlagen">
+          <p className="text-brand-100">Der Einladungslink ist ungültig oder abgelaufen.</p>
+          <Button variant="secondary" onClick={() => navigate('/login')}>Zum Login</Button>
+        </StateMessage>
+      )}
     </AppShell>
   )
 }

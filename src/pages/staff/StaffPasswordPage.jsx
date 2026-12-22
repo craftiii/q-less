@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore.js'
 import { changeMyStaffPassword } from '../../services/staffService.js'
 import { MIN_PASSWORD_LENGTH } from '../../config/constants.js'
-import { AppShell } from '../../components/layout/AppShell.jsx'
+import { AuthShell } from '../../components/layout/AuthShell.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 
-const INPUT = 'w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500'
+const INPUT = 'field'
 
 export default function StaffPasswordPage() {
   const navigate = useNavigate()
@@ -35,39 +35,31 @@ export default function StaffPasswordPage() {
   }
 
   return (
-    <AppShell>
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-sm space-y-6">
-          <div className="text-center">
-            <h1 className="text-xl font-bold">{firstLogin ? `Hallo ${staffProfile.name}!` : 'Passwort ändern'}</h1>
-            {firstLogin && <p className="text-sm text-gray-500 mt-1">Vergib jetzt dein eigenes Passwort.</p>}
+    <AuthShell title={firstLogin ? `Hallo ${staffProfile.name}!` : 'Passwort ändern'} subtitle={firstLogin ? 'Vergib jetzt dein eigenes Passwort.' : null}>
+      <Card className="p-5 text-gray-900">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="new-password" className="field-label">Neues Passwort</label>
+            <input id="new-password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH}
+              value={password} onChange={e => setPassword(e.target.value)} className={INPUT}
+              placeholder={`Mindestens ${MIN_PASSWORD_LENGTH} Zeichen`} />
           </div>
-          <Card>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="new-password" className="block text-sm font-medium text-gray-700 mb-1">Neues Passwort</label>
-                <input id="new-password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH}
-                  value={password} onChange={e => setPassword(e.target.value)} className={INPUT}
-                  placeholder={`Mindestens ${MIN_PASSWORD_LENGTH} Zeichen`} />
-              </div>
-              <div>
-                <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700 mb-1">Wiederholen</label>
-                <input id="confirm-password" type="password" autoComplete="new-password" required
-                  value={confirm} onChange={e => setConfirm(e.target.value)} className={INPUT} />
-              </div>
-              {error && <p className="text-sm text-red-600">{error}</p>}
-              <Button type="submit" className="w-full" disabled={saving}>
-                {saving ? <Spinner size="sm" /> : 'Passwort speichern'}
-              </Button>
-              {!firstLogin && (
-                <Button type="button" variant="secondary" className="w-full" onClick={() => navigate('/staff/profile')}>
-                  Abbrechen
-                </Button>
-              )}
-            </form>
-          </Card>
-        </div>
-      </div>
-    </AppShell>
+          <div>
+            <label htmlFor="confirm-password" className="field-label">Wiederholen</label>
+            <input id="confirm-password" type="password" autoComplete="new-password" required
+              value={confirm} onChange={e => setConfirm(e.target.value)} className={INPUT} />
+          </div>
+          {error && <p className="text-sm text-red-700">{error}</p>}
+          <Button type="submit" className="w-full" disabled={saving}>
+            {saving ? <Spinner size="sm" /> : 'Passwort speichern'}
+          </Button>
+          {!firstLogin && (
+            <Button type="button" variant="secondary" className="w-full" onClick={() => navigate('/staff/profile')}>
+              Abbrechen
+            </Button>
+          )}
+        </form>
+      </Card>
+    </AuthShell>
   )
 }

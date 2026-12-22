@@ -1,18 +1,20 @@
 import { useEffect, useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Coffee, LogOut } from 'lucide-react'
 import { supabase } from '../../services/supabase.js'
 import { useAuthStore } from '../../store/authStore.js'
 import { advanceQueue, callEntry, getQueueBoard, removeFromQueue } from '../../services/queueService.js'
 import { getStaffStats } from '../../services/statsService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { BottomNav } from '../../components/layout/BottomNav.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { Card } from '../../components/ui/Card.jsx'
-import { Badge } from '../../components/ui/Badge.jsx'
+import { StatStrip } from '../../components/ui/StatStrip.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
+import { CurrentTicket } from '../../components/queue/CurrentTicket.jsx'
 import { NextUp } from '../../components/queue/NextUp.jsx'
-import { entryTitle, nextInLane, serviceLabel, waitLabel } from '../../utils/queueLane.js'
+import { entryTitle, nextInLane, waitLabel } from '../../utils/queueLane.js'
 import { QUEUE_REFRESH_INTERVAL, QUEUE_STATUS } from '../../config/constants.js'
 
 const FILTER_ALL  = 'all'
@@ -20,7 +22,6 @@ const FILTER_MINE = 'mine'
 
 export default function StaffDashboardPage() {
   const { staffProfile } = useAuthStore()
-  const navigate = useNavigate()
 
   const [entries, setEntries]   = useState([])
   const [stats, setStats]       = useState(null)
@@ -113,33 +114,21 @@ export default function StaffDashboardPage() {
       <Header
         title={staffProfile?.name || 'Meine Queue'}
         action={
-          <div className="flex gap-3">
-            <button onClick={() => navigate('/staff/appointments')} className="text-sm text-blue-400">Termine</button>
-            <button onClick={() => navigate('/staff/profile')} className="text-sm text-blue-400">Profil</button>
-            <button onClick={() => supabase.auth.signOut()} className="text-sm text-gray-400">Abmelden</button>
-          </div>
+          <button onClick={() => supabase.auth.signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 -mr-2.5 text-sm font-semibold hover:bg-white/15">
+            <LogOut size={18} aria-hidden="true" />Abmelden
+          </button>
         }
       />
 
-      <div className="p-4 space-y-4">
+      {stats && (
+        <StatStrip items={[
+          { label: 'Heute', value: stats.todayDone },
+          { label: 'Diese Woche', value: stats.weekDone },
+          { label: 'Ø Warten', value: stats.avgWaitMin != null ? `${stats.avgWaitMin} Min.` : '–' },
+        ]} />
+      )}
 
-        {/* Stats */}
-        {stats && (
-          <div className="grid grid-cols-3 gap-2">
-            <Card className="text-center py-2.5">
-              <p className="text-xl font-bold">{stats.todayDone}</p>
-              <p className="text-xs text-gray-400 mt-0.5">Heute</p>
-            </Card>
-            <Card className="text-center py-2.5">
-              <p className="text-xl font-bold">{stats.weekDone}</p>
-              <p className="text-xs text-gray-400 mt-0.5">Diese Woche</p>
-            </Card>
-            <Card className="text-center py-2.5">
-              <p className="text-xl font-bold">{stats.avgWaitMin ?? '—'}</p>
-              <p className="text-xs text-gray-400 mt-0.5">Ø Min.</p>
-            </Card>
-          </div>
-        )}
+      <div className="px-4 py-5 space-y-4">
 
         {/* Filter chips */}
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
@@ -151,11 +140,7 @@ export default function StaffDashboardPage() {
             <button
               key={key}
               onClick={() => setFilter(key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors shrink-0 ${
-                filter === key
-                  ? 'bg-blue-500 border-blue-500 text-white'
-                  : 'border-gray-300 text-gray-600 hover:border-gray-400'
-              }`}
+              className={`chip ${filter === key ? 'chip-on' : 'chip-off'}`}
             >
               {label}
               {key === FILTER_MINE && ` (${entries.filter(e => e.staff_id === staffId).length})`}
@@ -166,22 +151,12 @@ export default function StaffDashboardPage() {
 
         {/* Current customer */}
         {current ? (
-          <Card className="border border-blue-500/30 bg-blue-500/5">
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <Badge variant="info">Aktuell</Badge>
-                <p className="font-semibold mt-1">{entryTitle(current)}</p>
-                <p className="text-sm text-gray-400">{serviceLabel(current)}</p>
-              </div>
-              <Badge variant="success">Dran</Badge>
-            </div>
-            <div className="flex gap-2">
-              <Button className="flex-1" onClick={handleNext}>Fertig — Nächster</Button>
-              <Button variant="ghost" className="text-red-400" onClick={() => handleNoShow(current.id)}>
-                No-Show
-              </Button>
-            </div>
-          </Card>
+          <CurrentTicket entry={current}>
+            <Button className="w-full" onClick={handleNext}>Fertig, Nächster</Button>
+            <button className="min-h-11 text-sm font-semibold underline underline-offset-4" onClick={() => handleNoShow(current.id)}>
+              Nicht erschienen
+            </button>
+          </CurrentTicket>
         ) : (
           <NextUp next={next} onNext={handleNext} onCall={handleCall} />
         )}
@@ -189,15 +164,15 @@ export default function StaffDashboardPage() {
         {/* Waiting list */}
         {others.length > 0 && (
           <div>
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-2 px-1">
+            <p className="section-label mb-2 px-1">
               Warteschlange · {waitingCount} wartend
             </p>
             <div className="space-y-2">
               {others.map(entry => (
                 <Card key={entry.id} className="py-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-bold text-gray-500 w-5 shrink-0">{entry.place ?? '▸'}</span>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="text-2xl font-extrabold text-brand-500 w-8 text-center shrink-0 tabular-nums">{entry.place ?? '▸'}</span>
                       {entry.staff && (
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -205,10 +180,10 @@ export default function StaffDashboardPage() {
                           title={entry.staff.name}
                         />
                       )}
-                      <div>
-                        <p className="text-sm font-medium leading-tight">{entryTitle(entry)}</p>
-                        <p className="text-xs text-gray-400">
-                          {entry.staff_id === staffId ? 'Deine Lane' : entry.staff?.name || 'Pool'}
+                      <div className="min-w-0">
+                        <p className="font-semibold leading-tight">{entryTitle(entry)}</p>
+                        <p className="text-sm text-gray-500">
+                          {entry.staff_id === staffId ? 'Bei dir' : entry.staff?.name || 'Egal'}
                           {' · '}{entry.status === QUEUE_STATUS.IN_SERVICE ? 'gerade dran' : waitLabel(entry)}
                         </p>
                       </div>
@@ -216,7 +191,7 @@ export default function StaffDashboardPage() {
                     {entry.staff_id === staffId && (
                       <button
                         onClick={() => handleNoShow(entry.id)}
-                        className="text-xs text-red-400 hover:text-red-300 px-2 py-1 shrink-0"
+                        className="row-action text-red-700 shrink-0 -mr-2"
                       >
                         Entfernen
                       </button>
@@ -229,10 +204,10 @@ export default function StaffDashboardPage() {
         )}
 
         {filtered.length === 0 && (
-          <div className="text-center py-12 text-gray-400">
-            <p className="text-4xl mb-3">☕</p>
-            <p className="text-sm">
-              {filter === FILTER_MINE ? 'Keine Kunden in deiner Lane' : 'Keine Kunden in der Warteschlange'}
+          <div className="text-center py-12 text-gray-500">
+            <Coffee size={40} className="mx-auto mb-3" aria-hidden="true" />
+            <p>
+              {filter === FILTER_MINE ? 'Bei dir wartet gerade niemand' : 'Gerade wartet niemand'}
             </p>
           </div>
         )}
@@ -240,6 +215,7 @@ export default function StaffDashboardPage() {
       </div>
 
       {toast && <Toast message={toast.message} onDone={() => setToast(null)} />}
+      <BottomNav staff />
     </AppShell>
   )
 }

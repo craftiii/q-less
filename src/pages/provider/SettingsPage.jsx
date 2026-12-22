@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
+import { ChevronRight, User } from 'lucide-react'
 import { useProviderStore } from '../../store/providerStore.js'
 import { updateProvider } from '../../services/providerService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -30,47 +32,47 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <Header title="Einstellungen" />
+      <Header title="Salon" />
       <div className="flex-1 p-4 space-y-4">
         <Card>
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+              <label className="field-label">Name</label>
               <input
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 value={name} onChange={e => setName(e.target.value)} required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+              <label className="field-label">Adresse</label>
               <input
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 value={address} onChange={e => setAddress(e.target.value)}
               />
             </div>
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving ? <Spinner size="sm" /> : saved ? 'Gespeichert ✓' : 'Speichern'}
+              {saving ? <Spinner size="sm" /> : saved ? 'Gespeichert' : 'Speichern'}
             </Button>
           </form>
         </Card>
 
         <Card className="flex flex-col items-center gap-4">
-          <p className="text-sm font-medium text-gray-700 self-start">QR-Code — Einreihen</p>
+          <h2 className="self-start text-lg font-bold">QR-Code zum Einreihen</h2>
           {checkInUrl && (
             <div id="qr-canvas">
-              <QRCodeSVG value={checkInUrl} size={180} />
+              <QRCodeSVG value={checkInUrl} size={200} />
             </div>
           )}
-          <p className="text-xs text-gray-400 font-mono break-all text-center">{checkInUrl}</p>
+          <p className="text-xs text-gray-500 break-all text-center">{checkInUrl}</p>
           <div className="flex gap-2 w-full">
             <Button
-              variant="secondary" className="flex-1 text-sm"
+              variant="secondary" className="flex-1 px-3 text-sm"
               onClick={() => navigator.clipboard.writeText(checkInUrl)}
             >
               Link kopieren
             </Button>
             <Button
-              variant="secondary" className="flex-1 text-sm"
+              variant="secondary" className="flex-1 px-3 text-sm"
               onClick={() => {
                 const svg = document.querySelector('#qr-canvas svg')
                 if (!svg) return
@@ -97,14 +99,20 @@ export default function SettingsPage() {
                 img.src = URL.createObjectURL(blob)
               }}
             >
-              PNG herunterladen
+              Bild speichern
             </Button>
           </div>
         </Card>
 
         <a href={checkInUrl} target="_blank" rel="noreferrer" className="block">
-          <Button className="w-full">Check-in Seite öffnen</Button>
+          <Button variant="secondary" className="w-full" tabIndex={-1}>Check-in-Seite öffnen</Button>
         </a>
+
+        <Link to="/account" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 font-semibold">
+          <User size={22} className="text-brand-500" aria-hidden="true" />
+          Konto, Passwort, Abmelden
+          <ChevronRight size={22} className="ml-auto text-gray-400" aria-hidden="true" />
+        </Link>
 
       </div>
       <BottomNav />

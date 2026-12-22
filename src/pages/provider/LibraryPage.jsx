@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useProviderStore } from '../../store/providerStore.js'
 import { getTemplates, createService, getServices } from '../../services/catalogService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -10,6 +11,7 @@ import { Badge } from '../../components/ui/Badge.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 
 export default function LibraryPage() {
+  const navigate = useNavigate()
   const { provider } = useProviderStore()
   const [templates, setTemplates] = useState([])
   const [existing, setExisting] = useState([])
@@ -41,23 +43,19 @@ export default function LibraryPage() {
 
   return (
     <AppShell>
-      <Header title="Leistungs-Bibliothek" />
-      <div className="flex-1 flex flex-col pb-24">
+      <Header title="Bibliothek" onBack={() => navigate('/provider/catalog')} />
+      <div className="flex-1 flex flex-col">
         {loading ? (
           <div className="flex justify-center py-16"><Spinner /></div>
         ) : (
           <>
             {/* Category tabs */}
-            <div className="flex gap-2 px-4 py-3 overflow-x-auto shrink-0 border-b border-gray-100">
+            <div className="flex gap-2 px-4 pt-4 pb-1 overflow-x-auto scrollbar-hide shrink-0">
               {categories.map(cat => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                    activeCategory === cat
-                      ? 'bg-brand-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
+                  className={`chip ${activeCategory === cat ? 'chip-on' : 'chip-off'}`}
                 >
                   {cat}
                 </button>
@@ -66,8 +64,8 @@ export default function LibraryPage() {
 
             {/* Templates */}
             <div className="flex-1 p-4 space-y-2 overflow-y-auto">
-              <p className="text-xs text-gray-400 mb-3">
-                Leistung übernehmen — Dauer kannst du danach in deinem Katalog anpassen.
+              <p className="text-sm text-gray-500 mb-3">
+                Leistung übernehmen. Die Dauer kannst du danach in deinem Katalog anpassen.
               </p>
               {filtered.map(tpl => {
                 const already = existing.includes(tpl.name.toLowerCase())
@@ -75,19 +73,19 @@ export default function LibraryPage() {
                   <Card key={tpl.id}>
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-medium">{tpl.name}</p>
-                        <p className="text-xs text-gray-400">{tpl.duration_min} Min.</p>
+                        <p className="text-lg font-semibold leading-snug">{tpl.name}</p>
+                        <p className="text-sm text-gray-500">{tpl.duration_min} Min.</p>
                       </div>
                       {already ? (
                         <Badge color="green">Vorhanden</Badge>
                       ) : (
                         <Button
                           variant="secondary"
-                          className="shrink-0 text-xs py-1.5 px-3"
+                          className="shrink-0 !min-h-11 px-4 text-sm"
                           disabled={importing[tpl.id]}
                           onClick={() => handleImport(tpl)}
                         >
-                          {importing[tpl.id] ? <Spinner size="sm" /> : '+ Übernehmen'}
+                          {importing[tpl.id] ? <Spinner size="sm" /> : 'Übernehmen'}
                         </Button>
                       )}
                     </div>

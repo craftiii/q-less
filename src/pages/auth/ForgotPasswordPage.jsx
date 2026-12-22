@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Mail } from 'lucide-react'
 import { supabase } from '../../services/supabase.js'
-import { AppShell } from '../../components/layout/AppShell.jsx'
+import { AuthShell } from '../../components/layout/AuthShell.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
@@ -23,42 +24,34 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AppShell>
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-sm space-y-6">
-          <div className="text-center">
-            <h1 className="text-xl font-bold">Passwort zurücksetzen</h1>
-            <p className="text-gray-500 mt-1 text-sm">Wir schicken dir einen Reset-Link</p>
-          </div>
-          {done ? (
-            <Card className="text-center space-y-3">
-              <p className="text-2xl">✉️</p>
-              <p className="text-sm text-gray-600">Reset-Link wurde an <strong>{email}</strong> gesendet.</p>
-              <Link to="/login"><Button variant="secondary" className="w-full">Zurück zum Login</Button></Link>
-            </Card>
-          ) : (
-            <Card>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">E-Mail</label>
-                  <input
-                    type="email" value={email} onChange={e => setEmail(e.target.value)} required
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                    placeholder="name@example.com"
-                  />
-                </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {submitting ? <Spinner size="sm" /> : 'Reset-Link senden'}
-                </Button>
-              </form>
-            </Card>
-          )}
-          <p className="text-center text-sm">
-            <Link to="/login" className="text-brand-500 hover:underline">Zurück zum Login</Link>
-          </p>
-        </div>
-      </div>
-    </AppShell>
+    <AuthShell title="Passwort vergessen?" subtitle="Wir schicken dir einen Link zum Zurücksetzen.">
+      {done ? (
+        <Card className="p-5 text-gray-900 text-center space-y-3">
+          <Mail size={36} className="mx-auto text-brand-500" aria-hidden="true" />
+          <p className="text-sm text-gray-600">Reset-Link wurde an <strong>{email}</strong> gesendet.</p>
+          <Link to="/login"><Button variant="secondary" className="w-full">Zurück zum Login</Button></Link>
+        </Card>
+      ) : (
+        <Card className="p-5 text-gray-900">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="field-label">E-Mail</label>
+              <input
+                type="email" value={email} onChange={e => setEmail(e.target.value)} required
+                className="field"
+                placeholder="name@example.com"
+              />
+            </div>
+            {error && <p className="text-sm text-red-700">{error}</p>}
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting ? <Spinner size="sm" /> : 'Reset-Link senden'}
+            </Button>
+          </form>
+        </Card>
+      )}
+      <p className="text-center text-sm">
+        <Link to="/login" className="font-semibold text-white underline underline-offset-4">Zurück zum Login</Link>
+      </p>
+    </AuthShell>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Plus, X } from 'lucide-react'
 import { useProviderStore } from '../../store/providerStore.js'
 import {
   getStaff, createStaffMember, updateStaffMember,
@@ -11,18 +12,19 @@ import { MIN_PASSWORD_LENGTH } from '../../config/constants.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
+import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
 
-const COLORS = ['#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316']
+const COLORS = ['#1d6fd1','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316']
 
 const ASSIGNMENT_LABELS = {
   customer_choice: 'Kunde wählt',
-  auto:            'Automatisch (kürzeste Queue)',
-  provider_assigns:'Provider weist zu',
+  auto:            'Automatisch (kürzeste Wartezeit)',
+  provider_assigns:'Salon weist zu',
 }
 
 // ── New staff form ──────────────────────────────────────────────────
@@ -42,24 +44,24 @@ function StaffForm({ onSave, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3 pt-1">
       <input
-        className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+        className="field"
         placeholder="Name des Mitarbeiters" value={name}
         onChange={e => setName(e.target.value)} required
       />
       <div>
-        <p className="text-xs text-gray-500 mb-2">Farbe (für Dashboard)</p>
+        <p className="field-label">Farbe</p>
         <div className="flex gap-2 flex-wrap">
           {COLORS.map(c => (
-            <button key={c} type="button" onClick={() => setColor(c)}
-              className={`w-7 h-7 rounded-full border-2 transition-all ${color === c ? 'border-gray-800 scale-110' : 'border-transparent'}`}
+            <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Farbe ${c}`} aria-pressed={color === c}
+              className={`w-11 h-11 rounded-full border-4 transition-all ${color === c ? 'border-gray-800' : 'border-white'}`}
               style={{ background: c }} />
           ))}
         </div>
       </div>
       <label className="flex items-center gap-3 cursor-pointer">
         <input type="checkbox" checked={canSelf} onChange={e => setCanSelf(e.target.checked)}
-          className="w-4 h-4 rounded accent-brand-500" />
-        <span className="text-sm text-gray-700">Darf eigene Queue selbst managen</span>
+          className="w-5 h-5 rounded accent-brand-500" />
+        <span className="text-sm text-gray-700">Darf die eigene Schlange selbst steuern</span>
       </label>
       <div className="flex gap-2">
         <Button type="submit" className="flex-1" disabled={saving}>
@@ -99,14 +101,14 @@ function AccountModal({ member, providerName, onClose, onSuccess }) {
     }
   }
 
-  const input = 'w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm'
+  const input = 'field'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-brand-900/60 p-4">
       <div className="w-full max-w-md bg-white rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <p className="font-semibold">{isReset ? 'Neues Passwort' : 'Login'} für {member.name}</p>
-          <button onClick={onClose} className="text-gray-400 text-lg" aria-label="Schließen">✕</button>
+          <p className="text-lg font-bold">{isReset ? 'Neues Passwort' : 'Login'} für {member.name}</p>
+          <button onClick={onClose} className="row-action -mr-2" aria-label="Schließen"><X size={22} /></button>
         </div>
 
         {done ? (
@@ -138,14 +140,14 @@ function AccountModal({ member, providerName, onClose, onSuccess }) {
             <p className="text-sm text-gray-500">Wie soll {member.name} sich einloggen?</p>
             <button
               onClick={() => setMode('create')}
-              className="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-blue-400 transition-colors"
+              className="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-brand-500 transition-colors"
             >
               <p className="font-medium text-sm">Benutzername + Passwort</p>
               <p className="text-xs text-gray-500 mt-0.5">Keine E-Mail nötig. Du gibst die Zugangsdaten weiter.</p>
             </button>
             <button
               onClick={() => setMode('invite')}
-              className="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-blue-400 transition-colors"
+              className="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-brand-500 transition-colors"
             >
               <p className="font-medium text-sm">Per E-Mail einladen</p>
               <p className="text-xs text-gray-500 mt-0.5">Mitarbeiter bekommt einen Link per E-Mail.</p>
@@ -155,7 +157,7 @@ function AccountModal({ member, providerName, onClose, onSuccess }) {
           <form onSubmit={handleSubmit} className="space-y-3">
             {!isReset && (
               <button type="button" onClick={() => { setMode(null); setError(null) }}
-                className="text-xs text-gray-400 hover:text-gray-600">← Zurück</button>
+                className="row-action -ml-2.5">Zurück</button>
             )}
 
             {mode === 'invite' ? (
@@ -167,7 +169,7 @@ function AccountModal({ member, providerName, onClose, onSuccess }) {
               <>
                 {mode === 'create' && (
                   <div>
-                    <label htmlFor="staff-username" className="block text-xs text-gray-500 mb-1">Benutzername</label>
+                    <label htmlFor="staff-username" className="field-label">Benutzername</label>
                     <input
                       id="staff-username" type="text" required minLength={3} maxLength={40} className={input}
                       autoCapitalize="none" autoCorrect="off" spellCheck={false}
@@ -176,7 +178,7 @@ function AccountModal({ member, providerName, onClose, onSuccess }) {
                   </div>
                 )}
                 <div>
-                  <label htmlFor="staff-password" className="block text-xs text-gray-500 mb-1">Startpasswort</label>
+                  <label htmlFor="staff-password" className="field-label">Startpasswort</label>
                   <input
                     id="staff-password" type="text" required minLength={MIN_PASSWORD_LENGTH} className={input}
                     autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
@@ -186,7 +188,7 @@ function AccountModal({ member, providerName, onClose, onSuccess }) {
               </>
             )}
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-700">{error}</p>}
 
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? <Spinner size="sm" />
@@ -263,27 +265,27 @@ export default function StaffPage() {
   return (
     <AppShell>
       <Header
-        title="Mitarbeiter"
+        title="Team"
         action={
-          <Button variant="ghost" className="text-brand-500 font-semibold"
+          <Button variant="onDark" className="!min-h-11 px-4 text-sm"
             onClick={() => setShowAdd(v => !v)}>
-            {showAdd ? 'Abbrechen' : '+ Neu'}
+            {showAdd ? 'Abbrechen' : <><Plus size={18} aria-hidden="true" />Neu</>}
           </Button>
         }
       />
-      <div className="flex-1 p-4 space-y-5 pb-24">
+      <div className="flex-1 p-4 space-y-5">
 
         {/* Assignment mode */}
         <div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Zuweisung beim Check-in</p>
-          <Card className="space-y-2">
+          <p className="section-label mb-2">Zuweisung beim Check-in</p>
+          <Card className="py-2">
             {Object.entries(ASSIGNMENT_LABELS).map(([mode, label]) => (
-              <label key={mode} className="flex items-center gap-3 cursor-pointer py-1">
+              <label key={mode} className="flex items-center gap-3 cursor-pointer min-h-11">
                 <input type="radio" name="assignment"
                   checked={provider?.staff_assignment === mode}
                   onChange={() => handleAssignmentChange(mode)}
-                  className="accent-brand-500" disabled={savingMode} />
-                <span className="text-sm text-gray-700">{label}</span>
+                  className="w-5 h-5 accent-brand-500" disabled={savingMode} />
+                <span>{label}</span>
               </label>
             ))}
           </Card>
@@ -292,68 +294,51 @@ export default function StaffPage() {
         {/* Add form */}
         {showAdd && (
           <Card className="border-brand-200 bg-brand-50">
-            <p className="text-sm font-medium text-brand-700 mb-2">Neuer Mitarbeiter</p>
+            <p className="text-lg font-bold mb-2">Neuer Mitarbeiter</p>
             <StaffForm onSave={handleAdd} onCancel={() => setShowAdd(false)} />
           </Card>
         )}
 
         {/* Staff list */}
         <div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Team</p>
+          <p className="section-label mb-2">Mitarbeiter</p>
           {loading && <div className="flex justify-center py-8"><Spinner /></div>}
           <div className="space-y-2">
             {staff.map(member => (
-              <Card key={member.id} className={member.is_active ? '' : 'opacity-50'}>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
-                    style={{ background: member.color }}>
-                    {member.name.charAt(0).toUpperCase()}
-                  </div>
+              <Card key={member.id} className="pb-1.5">
+                <div className={`flex items-center gap-3 ${member.is_active ? '' : 'opacity-60'}`}>
+                  <Avatar name={member.name} color={member.color} />
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm">{member.name}</p>
-                    {member.username && <p className="text-xs text-gray-500 truncate">{member.username}</p>}
-                    <div className="flex gap-1 mt-0.5 flex-wrap items-center">
-                      {!member.is_active && <Badge color="gray">Inaktiv</Badge>}
-                      {member.is_suspended && <Badge color="red">Gesperrt</Badge>}
-                      {inviteStatus(member)}
-                    </div>
+                    <p className="text-lg font-semibold leading-snug">{member.name}</p>
+                    {member.username && <p className="text-sm text-gray-500 truncate">{member.username}</p>}
                   </div>
-                  <div className="flex flex-col gap-1 items-end shrink-0 text-xs text-gray-400">
-                    {/* Account button */}
-                    {member.invite_status !== 'accepted' ? (
-                      <button
-                        onClick={() => setAccountModal(member)}
-                        className="text-blue-500 font-medium hover:text-blue-700"
-                      >
-                        Login einrichten
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => handleSuspend(member)}
-                        className={member.is_suspended ? 'text-green-600 hover:text-green-800' : 'hover:text-gray-600'}
-                      >
-                        {member.is_suspended ? 'Entsperren' : 'Sperren'}
-                      </button>
-                    )}
-                    {member.username && (
-                      <button onClick={() => setAccountModal(member)} className="hover:text-gray-600">
-                        Neues Passwort
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleToggleActive(member)}
-                      className="hover:text-gray-600"
-                    >{member.is_active ? 'Pausieren' : 'Aktivieren'}</button>
-                    <button
-                      onClick={() => handleDelete(member)}
-                      className="text-red-400 hover:text-red-600"
-                    >Löschen</button>
+                  <div className="flex flex-col gap-1 items-end shrink-0">
+                    {!member.is_active && <Badge color="gray">Pausiert</Badge>}
+                    {member.is_suspended && <Badge color="red">Gesperrt</Badge>}
+                    {inviteStatus(member)}
                   </div>
+                </div>
+                <div className="mt-3 -mx-2.5 flex flex-wrap border-t border-gray-100 pt-1">
+                  {member.invite_status !== 'accepted' && (
+                    <button onClick={() => setAccountModal(member)} className="row-action">Login einrichten</button>
+                  )}
+                  <button onClick={() => handleToggleActive(member)} className="row-action">
+                    {member.is_active ? 'Pausieren' : 'Aktivieren'}
+                  </button>
+                  {member.invite_status === 'accepted' && (
+                    <button onClick={() => handleSuspend(member)} className="row-action">
+                      {member.is_suspended ? 'Entsperren' : 'Sperren'}
+                    </button>
+                  )}
+                  {member.username && (
+                    <button onClick={() => setAccountModal(member)} className="row-action">Neues Passwort</button>
+                  )}
+                  <button onClick={() => handleDelete(member)} className="row-action text-red-700">Löschen</button>
                 </div>
               </Card>
             ))}
             {!loading && staff.length === 0 && (
-              <p className="text-center text-gray-400 py-8 text-sm">Noch keine Mitarbeiter angelegt.</p>
+              <p className="text-center text-gray-500 py-8">Noch keine Mitarbeiter angelegt.</p>
             )}
           </div>
         </div>

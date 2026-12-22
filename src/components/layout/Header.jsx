@@ -1,11 +1,20 @@
+import { ArrowLeft } from 'lucide-react'
+
 export function Header({ title, action, onBack }) {
   return (
-    <header className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
-      <div className="flex items-center gap-2 min-w-0">
-        {onBack && <button onClick={onBack} className="text-brand-500 text-lg px-1" aria-label="Zurück">←</button>}
-        <h1 className="text-lg font-bold text-gray-900 truncate">{title}</h1>
+    <header
+      className="bleed sticky top-0 z-20 bg-brand-700 text-white px-4 min-h-16 flex items-center justify-between gap-3"
+      style={{ '--bleed': '#083c3f' }}
+    >
+      <div className="flex items-center gap-1 min-w-0">
+        {onBack && (
+          <button onClick={onBack} className="-ml-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/15" aria-label="Zurück">
+            <ArrowLeft size={24} />
+          </button>
+        )}
+        <h1 className="text-xl font-bold truncate">{title}</h1>
       </div>
-      {action && <div>{action}</div>}
+      {action && <div className="shrink-0">{action}</div>}
     </header>
   )
 }

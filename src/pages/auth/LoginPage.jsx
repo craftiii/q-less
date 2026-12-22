@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../../services/supabase.js'
 import { loginToEmail } from '../../utils/staffLogin.js'
-import { AppShell } from '../../components/layout/AppShell.jsx'
+import { AuthShell } from '../../components/layout/AuthShell.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
@@ -40,44 +40,36 @@ export default function LoginPage() {
   if (loading) return <div className="flex h-full items-center justify-center"><Spinner size="lg" /></div>
 
   return (
-    <AppShell>
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-sm space-y-6">
-          <div className="text-center">
-            <h1 className="text-3xl font-black text-brand-500">Q-Less</h1>
-            <p className="text-gray-500 mt-1">Login für Salon und Team</p>
+    <AuthShell title="Willkommen zurück" subtitle="Login für Salon und Team">
+      <Card className="p-5 text-gray-900">
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <label className="field-label">Benutzername oder E-Mail</label>
+            <input
+              type="text" value={login} onChange={e => setLogin(e.target.value)} required
+              autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+              className="field"
+              placeholder="max.schnittpunkt"
+            />
           </div>
-          <Card>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Benutzername oder E-Mail</label>
-                <input
-                  type="text" value={login} onChange={e => setLogin(e.target.value)} required
-                  autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  placeholder="max.schnittpunkt"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Passwort</label>
-                <input
-                  type="password" value={password} onChange={e => setPassword(e.target.value)} required
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  placeholder="••••••••"
-                />
-              </div>
-              {error && <p className="text-sm text-red-600">{error}</p>}
-              <Button type="submit" className="w-full" disabled={submitting}>
-                {submitting ? <Spinner size="sm" /> : 'Einloggen'}
-              </Button>
-            </form>
-          </Card>
-          <div className="flex justify-between text-sm text-gray-500">
-            <Link to="/forgot-password" className="hover:text-brand-500">Passwort vergessen?</Link>
-            <Link to="/signup" className="hover:text-brand-500">Konto erstellen</Link>
+          <div>
+            <label className="field-label">Passwort</label>
+            <input
+              type="password" value={password} onChange={e => setPassword(e.target.value)} required
+              className="field"
+              placeholder="••••••••"
+            />
           </div>
-        </div>
+          {error && <p className="text-sm text-red-700">{error}</p>}
+          <Button type="submit" className="w-full" disabled={submitting}>
+            {submitting ? <Spinner size="sm" /> : 'Einloggen'}
+          </Button>
+        </form>
+      </Card>
+      <div className="flex justify-between text-sm">
+        <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Passwort vergessen?</Link>
+        <Link to="/signup" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Konto erstellen</Link>
       </div>
-    </AppShell>
+    </AuthShell>
   )
 }

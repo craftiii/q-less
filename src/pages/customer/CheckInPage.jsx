@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { ArrowLeft, CircleAlert, DoorClosed, Shuffle } from 'lucide-react'
 import { getProviderByQrToken } from '../../services/providerService.js'
 import { getServices } from '../../services/catalogService.js'
 import { getPublicStaff } from '../../services/staffService.js'
 import { createEntry } from '../../services/queueService.js'
 import { getOrCreateCustomerToken } from '../../utils/qrCodeHelper.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
-import { Header } from '../../components/layout/Header.jsx'
-import { Card } from '../../components/ui/Card.jsx'
+import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Button } from '../../components/ui/Button.jsx'
+import { SelectRow } from '../../components/ui/SelectRow.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
+import { StateMessage } from '../../components/ui/StateMessage.jsx'
 
 export default function CheckInPage() {
   const { qrToken } = useParams()
@@ -61,92 +63,78 @@ export default function CheckInPage() {
   }
 
   if (loading) return <div className="flex h-full items-center justify-center"><Spinner size="lg" /></div>
-  if (error) return <div className="p-6 text-red-600 text-sm break-all">Fehler: {error?.message ?? String(error)}</div>
+  if (error) return (
+    <AppShell tone="dark">
+      <StateMessage icon={CircleAlert} title="Das hat nicht geklappt">
+        <p className="text-brand-100 break-words">{error?.message ?? String(error)}</p>
+      </StateMessage>
+    </AppShell>
+  )
   if (provider?.queue_open === false) return (
-    <AppShell>
-      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
-        <p className="text-4xl">🔒</p>
-        <h1 className="text-xl font-bold">{provider.name}</h1>
-        <p className="text-gray-500">Die Warteschlange ist aktuell geschlossen. Bitte komm später wieder.</p>
-      </div>
+    <AppShell tone="dark">
+      <StateMessage icon={DoorClosed} title={provider.name}>
+        <p className="text-lg text-brand-100">Die Warteschlange ist gerade geschlossen. Bitte komm später wieder.</p>
+      </StateMessage>
     </AppShell>
   )
 
+  const readyToCheckIn = step === 'staff' || (!needsStaffStep && selectedService)
+
   return (
     <AppShell>
-      <Header title={provider?.name ?? 'Einreihen'} />
-      <div className="flex-1 p-4 space-y-3 overflow-y-auto pb-6">
+      <header className="bleed bg-brand-700 px-5 pt-8 pb-7 text-white" style={{ '--bleed': '#083c3f' }}>
+        <p className="text-brand-100">Willkommen bei</p>
+        <h1 className="text-4xl font-black leading-tight tracking-tight">{provider?.name}</h1>
+      </header>
 
-        {/* Step: Service */}
+      <div className="flex-1 space-y-3 px-4 py-5">
         {step === 'service' && (
           <>
-            <p className="text-sm text-gray-500">Wähle eine Leistung:</p>
+            <h2 className="text-xl font-bold">Wähle eine Leistung</h2>
             {services.map(s => (
-              <Card
-                key={s.id}
-                className={`cursor-pointer transition-all ${selectedService === s.id ? 'ring-2 ring-brand-500' : ''}`}
-                onClick={() => handleServiceSelect(s.id)}
-              >
-                <div className="flex justify-between items-center">
-                  <span className="font-medium text-sm">{s.name}</span>
-                  <span className="text-xs text-gray-400">~{s.duration_min} Min.</span>
-                </div>
-              </Card>
+              <SelectRow key={s.id} selected={selectedService === s.id} onClick={() => handleServiceSelect(s.id)}>
+                <span className="min-w-0">
+                  <span className="block text-lg font-semibold leading-snug">{s.name}</span>
+                  <span className="block text-sm text-gray-500">ca. {s.duration_min} Min.</span>
+                </span>
+              </SelectRow>
             ))}
-            {!needsStaffStep && selectedService && (
-              <div className="pt-2">
-                <Button className="w-full" disabled={submitting} onClick={handleCheckIn}>
-                  {submitting ? <Spinner size="sm" /> : 'Jetzt einreihen'}
-                </Button>
-              </div>
-            )}
           </>
         )}
 
-        {/* Step: Staff selection */}
         {step === 'staff' && (
           <>
-            <button onClick={() => setStep('service')} className="text-sm text-brand-500 mb-1">← Zurück</button>
-            <p className="text-sm text-gray-500">Mitarbeiter wählen:</p>
+            <button onClick={() => setStep('service')} className="row-action -ml-2.5"><ArrowLeft size={18} aria-hidden="true" />Leistung ändern</button>
+            <h2 className="text-xl font-bold">Zu wem möchtest du?</h2>
 
             {/* Any available option */}
-            <Card
-              className={`cursor-pointer transition-all ${selectedStaff === null ? 'ring-2 ring-brand-500' : ''}`}
-              onClick={() => setSelectedStaff(null)}
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-lg">?</div>
-                <div>
-                  <p className="font-medium text-sm">Egal — Nächster Verfügbarer</p>
-                  <p className="text-xs text-gray-400">Kürzeste Wartezeit</p>
-                </div>
-              </div>
-            </Card>
+            <SelectRow selected={selectedStaff === null} onClick={() => setSelectedStaff(null)}>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600">
+                <Shuffle size={20} aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-lg font-semibold leading-snug">Egal</span>
+                <span className="block text-sm text-gray-500">Wer zuerst frei ist</span>
+              </span>
+            </SelectRow>
 
             {staff.map(member => (
-              <Card
-                key={member.id}
-                className={`cursor-pointer transition-all ${selectedStaff === member.id ? 'ring-2 ring-brand-500' : ''}`}
-                onClick={() => setSelectedStaff(member.id)}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold"
-                    style={{ background: member.color }}>
-                    {member.name.charAt(0).toUpperCase()}
-                  </div>
-                  <p className="font-medium text-sm">{member.name}</p>
-                </div>
-              </Card>
+              <SelectRow key={member.id} selected={selectedStaff === member.id} onClick={() => setSelectedStaff(member.id)}>
+                <Avatar name={member.name} color={member.color} />
+                <span className="text-lg font-semibold min-w-0">{member.name}</span>
+              </SelectRow>
             ))}
-
-            <div className="pt-2">
-              <Button className="w-full" disabled={submitting} onClick={handleCheckIn}>
-                {submitting ? <Spinner size="sm" /> : 'Jetzt einreihen'}
-              </Button>
-            </div>
           </>
         )}
       </div>
+
+      {readyToCheckIn && (
+        <div className="bleed sticky bottom-0 border-t border-gray-200 bg-white p-4" style={{ '--bleed': '#ffffff' }}>
+          <Button className="w-full min-h-14 text-lg" disabled={submitting} onClick={handleCheckIn}>
+            {submitting ? <Spinner size="sm" /> : 'Jetzt einreihen'}
+          </Button>
+        </div>
+      )}
     </AppShell>
   )
 }

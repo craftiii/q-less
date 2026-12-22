@@ -1,32 +1,42 @@
-import { NavLink } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { CalendarDays, Scissors, Store, Ticket, User, UsersRound } from 'lucide-react'
 
-const tabs = [
-  { to: '/provider',         label: 'Queue',      icon: '👥' },
-  { to: '/provider/catalog', label: 'Leistungen', icon: '✂️' },
-  { to: '/provider/library', label: 'Bibliothek', icon: '📚' },
-  { to: '/provider/staff',   label: 'Team',       icon: '🧑‍🤝‍🧑' },
-  { to: '/provider/settings',label: 'Settings',   icon: '⚙️' },
-  { to: '/account',          label: 'Konto',      icon: '👤' },
+const ownerTabs = [
+  { to: '/provider',              label: 'Schlange',   icon: Ticket },
+  { to: '/provider/appointments', label: 'Termine',    icon: CalendarDays },
+  { to: '/provider/catalog',      label: 'Leistungen', icon: Scissors, also: '/provider/library' },
+  { to: '/provider/staff',        label: 'Team',       icon: UsersRound },
+  { to: '/provider/settings',     label: 'Salon',      icon: Store, also: '/account' },
 ]
 
-export function BottomNav() {
+const staffTabs = [
+  { to: '/staff',              label: 'Schlange', icon: Ticket },
+  { to: '/staff/appointments', label: 'Termine',  icon: CalendarDays },
+  { to: '/staff/profile',      label: 'Profil',   icon: User },
+]
+
+export function BottomNav({ staff = false }) {
+  const { pathname } = useLocation()
   return (
-    <nav className="sticky bottom-0 bg-white border-t border-gray-100 flex">
-      {tabs.map(({ to, label, icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === '/provider'}
-          className={({ isActive }) =>
-            `flex-1 flex flex-col items-center py-3 gap-1 text-xs transition-colors ${
-              isActive ? 'text-brand-500 font-semibold' : 'text-gray-400'
-            }`
-          }
-        >
-          <span className="text-xl leading-none">{icon}</span>
-          {label}
-        </NavLink>
-      ))}
+    <nav className="bleed sticky bottom-0 z-20 mt-auto bg-white border-t border-gray-200 flex" style={{ '--bleed': '#ffffff' }}>
+      {(staff ? staffTabs : ownerTabs).map(({ to, also, label, icon: Icon }) => {
+        const active = pathname === to || pathname === also
+        return (
+          <Link
+            key={to}
+            to={to}
+            aria-current={active ? 'page' : undefined}
+            className={`flex-1 min-w-0 flex flex-col items-center pt-2 pb-2.5 gap-0.5 text-xs ${
+              active ? 'text-brand-700 font-bold' : 'text-gray-500 font-medium'
+            }`}
+          >
+            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? 'bg-ticket-400' : ''}`}>
+              <Icon size={22} aria-hidden="true" />
+            </span>
+            {label}
+          </Link>
+        )
+      })}
     </nav>
   )
 }

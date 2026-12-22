@@ -28,13 +28,13 @@ q-less/
 
 │   ├── components/             # Pure UI only — zero business logic
 
-│   │   ├── ui/                 # Atomic: Button, Badge, Card, Modal, Spinner
+│   │   ├── ui/                 # Atomic: Button, Badge, Card, Ticket, Avatar, SelectRow, StateMessage, Spinner
 
-│   │   ├── queue/              # QueueCard, QueuePosition, WaitTimeBadge
+│   │   ├── queue/              # CustomerTicket, NextUp
 
 │   │   ├── provider/           # ServiceCatalogItem, CustomerRow, DoneButton
 
-│   │   └── layout/             # AppShell, BottomNav, Header
+│   │   └── layout/             # AppShell, AuthShell, BottomNav, Header, Logo
 
 │   │
 
