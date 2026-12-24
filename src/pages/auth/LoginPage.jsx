@@ -20,11 +20,11 @@ export default function LoginPage() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) navigate('/provider', { replace: true })
+      if (session) navigate('/', { replace: true })
       else setLoading(false)
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) navigate('/provider', { replace: true })
+      if (session) navigate('/', { replace: true })
     })
     return () => subscription.unsubscribe()
   }, [navigate])

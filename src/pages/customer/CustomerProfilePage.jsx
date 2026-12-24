@@ -9,7 +9,6 @@ import { useMyCustomer } from '../../hooks/useMyCustomer.js'
 import { formatDateTime } from '../../utils/dateTime.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
-import { LogoutButton } from '../../components/layout/LogoutButton.jsx'
 import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
 import { NearbyLink } from '../../components/customer/NearbyLink.jsx'
 import { SalonRow } from '../../components/customer/SalonRow.jsx'
@@ -48,10 +47,7 @@ export default function CustomerProfilePage() {
   return (
     <AppShell>
       {toast && <Toast key={toast} message={toast} onDone={() => setToast(null)} />}
-      <Header title={customer ? `Hallo ${customer.name}` : 'Dein Profil'} onBack={role === 'customer' ? undefined : () => navigate(-1)}
-        action={role === 'customer' && (
-          <LogoutButton />
-        )} />
+      <Header title={customer ? `Hallo ${customer.name}` : 'Dein Profil'} onBack={role === 'customer' ? undefined : () => navigate(-1)} />
       <div className="flex-1 space-y-6 px-4 py-5">
         {error && <p className="text-red-700" role="alert">{error}</p>}
         {customer === undefined && !error && <div className="flex justify-center py-10"><Spinner /></div>}

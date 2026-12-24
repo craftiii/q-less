@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../services/supabase.js'
+import { homePath } from '../utils/accountMenu.js'
 import { getProvider } from '../services/providerService.js'
 import { getMyAccess } from '../services/accessService.js'
 import { getMyCustomer } from '../services/customerService.js'
@@ -126,14 +127,12 @@ function ScrollToTop() {
   return null
 }
 
-const HOME = { admin: '/provider', staff: '/staff', platform: '/admin', customer: '/me' }
-const homeOf = role => HOME[role] ?? '/onboarding'
 
 function RequireAdmin({ children }) {
   const { user, role, loading } = useAuthStore()
   if (loading) return null
   if (!user) return <Navigate to="/login" replace />
-  if (role !== 'admin') return <Navigate to={homeOf(role)} replace />
+  if (role !== 'admin') return <Navigate to={homePath({ role })} replace />
   return <><SupportStrip />{children}</>
 }
 
@@ -142,7 +141,7 @@ function RequireStaff({ children, allowStartPassword = false }) {
   const { user, role, loading, staffProfile } = useAuthStore()
   if (loading) return null
   if (!user) return <Navigate to="/login" replace />
-  if (!staffProfile) return <Navigate to={homeOf(role)} replace />
+  if (!staffProfile) return <Navigate to={homePath({ role })} replace />
   if (role === 'staff' && staffProfile.must_change_password && !allowStartPassword) return <Navigate to="/staff/password" replace />
   return children
 }
@@ -151,7 +150,7 @@ function RequirePlatformAdmin({ children }) {
   const { user, role, loading, isPlatformAdmin } = useAuthStore()
   if (loading) return null
   if (!user) return <Navigate to="/login" replace />
-  if (!isPlatformAdmin) return <Navigate to={homeOf(role)} replace />
+  if (!isPlatformAdmin) return <Navigate to={homePath({ role })} replace />
   return children
 }
 
@@ -162,9 +161,9 @@ function RequireLogin({ children }) {
 }
 
 function RootRedirect() {
-  const { user, role, loading } = useAuthStore()
+  const { user, role, isPlatformAdmin, support, loading } = useAuthStore()
   if (loading) return null
-  return <Navigate to={user ? homeOf(role) : '/login'} replace />
+  return <Navigate to={user ? homePath({ role, isPlatformAdmin, support }) : '/login'} replace />
 }
 
 export default function AppRouter() {

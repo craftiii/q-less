@@ -228,6 +228,7 @@ VITE\_SUPABASE\_ANON\_KEY=
 
 Guest, customer (`/me`), staff (`/staff`), salon (`/provider`), platform admin (`/admin`). Who may do what: `docs/roles.md`.
 The role is decided in `AppRouter.jsx` (AuthLoader): running support access, own salon, staff, platform admin, customer.
+Start page and account menu (in every `Header`): `src/utils/accountMenu.js`. A platform admin starts in `/admin`, also with an own salon.
 
 ## Product Manual
 

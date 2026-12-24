@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore.js'
 import { useProviderStore } from '../../store/providerStore.js'
 import { useAdminPortal } from '../../hooks/useAdminPortal.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
-import { LogoutButton } from '../../components/layout/LogoutButton.jsx'
 import { SupportStrip } from '../../components/support/SupportStrip.jsx'
 import { SalonLicenseCard } from '../../components/admin/SalonLicenseCard.jsx'
 import { SupportCodeCard } from '../../components/admin/SupportCodeCard.jsx'
@@ -41,8 +40,7 @@ function Views() {
 }
 
 export default function AdminPage() {
-  const navigate = useNavigate()
-  const { role, support } = useAuthStore()
+  const { support } = useAuthStore()
   const { salons, error, saveLicense, enterSalon } = useAdminPortal()
   const [search, setSearch] = useState('')
   const found = salons?.filter(s => [s.name, s.email, s.address].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
@@ -50,10 +48,7 @@ export default function AdminPage() {
   return (
     <AppShell wide>
       <SupportStrip />
-      <Header title="Adminportal" onBack={role === 'admin' ? () => navigate('/provider/settings') : undefined}
-        action={role !== 'admin' && (
-          <LogoutButton />
-        )} />
+      <Header title="Adminportal" />
       <div className="grid flex-1 content-start gap-5 px-4 py-5 md:grid-cols-[2fr_3fr]">
         <div className="space-y-4">
           <SupportCodeCard onSubmit={enterSalon} />

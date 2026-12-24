@@ -10,7 +10,6 @@ import { AppShell } from '../../components/layout/AppShell.jsx'
 import { ViewSwitch } from '../../components/layout/ViewSwitch.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
 import { Header } from '../../components/layout/Header.jsx'
-import { LogoutButton } from '../../components/layout/LogoutButton.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { StatStrip } from '../../components/ui/StatStrip.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -118,12 +117,7 @@ export default function StaffDashboardPage() {
 
   return (
     <AppShell>
-      <Header
-        title={staffProfile?.name || 'Meine Queue'}
-        action={
-          <LogoutButton />
-        }
-      />
+      <Header title={staffProfile?.name || 'Meine Queue'} />
 
       {today && week && (
         <StatStrip items={[
