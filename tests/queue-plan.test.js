@@ -87,11 +87,11 @@ test('"Egal"-Kunden davor werden mitgezaehlt', async () => {
   assert.deepEqual(await plan(), { C: 'Sara 10:15', D: 'Max 10:30', E: 'Sara 10:45' })
 })
 
-test('eigener Kunde kommt vor "Egal"', async () => {
+test('nur die Ankunft zaehlt, auch gegen Kunden mit Wunsch-Mitarbeiter', async () => {
   await onlyMax()
   await walkIn('Egal', 'bart', null)
   await walkIn('Eigener', 'schnitt', MAX)
-  assert.deepEqual(await plan(), { Eigener: 'Max 10:00', Egal: 'Max 10:30' })
+  assert.deepEqual(await plan(), { Egal: 'Max 10:00', Eigener: 'Max 10:15' })
 })
 
 test('Laufkunde passt genau in die Luecke vor dem Termin', async () => {
@@ -154,13 +154,36 @@ test('typischer Vormittag mit zwei Mitarbeitern', async () => {
   await inService('L2', 'farbe', SARA, '09:15')          // Sara frei 10:45
   await appointment('T1', 'schnittPuffer', MAX, '10:30') // bis 11:05
   await appointment('T2', 'farbe', SARA, '11:30')
-  await walkIn('L3', 'schnitt', null)                    // passt bei Max nicht vor T1
+  await walkIn('L3', 'schnitt', null)                    // passt bei Max nicht vor T1, nimmt Sara
   await walkIn('L4', 'bart', null)                       // passt bei Max 10:10 bis 10:25
-  await walkIn('L5', 'schnitt', SARA)
+  await walkIn('L5', 'schnitt', SARA)                    // kam nach L3, muss Saras Termin abwarten
   await walkIn('L6', 'schnitt', null)
   assert.deepEqual(await plan(), {
-    L4: 'Max 10:10', T1: 'Max 10:30', L5: 'Sara 10:45', L3: 'Max 11:05', T2: 'Sara 11:30', L6: 'Max 11:35',
+    L4: 'Max 10:10', T1: 'Max 10:30', L3: 'Sara 10:45', L6: 'Max 11:05', T2: 'Sara 11:30', L5: 'Sara 13:00',
   })
+})
+
+const expert = (staff, ...services) => db.query('UPDATE staff SET top_service_ids = $1 WHERE id = $2', [services.map(serviceId), staff])
+
+test('"Egal wer": bei Gleichstand bekommt der Experte den Kunden', async () => {
+  await expert(SARA, 'farbe')
+  await walkIn('Farbe', 'farbe', null)
+  await walkIn('Schnitt', 'schnitt', null)
+  assert.deepEqual(await plan(), { Farbe: 'Sara 10:00', Schnitt: 'Max 10:00' })
+})
+
+test('"Egal wer": ist nur ein anderer frei, wartet niemand auf den Experten', async () => {
+  await expert(SARA, 'farbe')
+  await inService('A', 'bart', SARA, '09:50') // Sara frei 10:05
+  await walkIn('Farbe', 'farbe', null)
+  assert.deepEqual(await plan(), { Farbe: 'Max 10:00' })
+})
+
+test('Experte ueberholt niemanden: wer zuerst bei ihm ansteht, bleibt vorn', async () => {
+  await expert(SARA, 'farbe')
+  await walkIn('Wunsch', 'schnitt', SARA)
+  await walkIn('Farbe', 'farbe', null)
+  assert.deepEqual(await plan(), { Wunsch: 'Sara 10:00', Farbe: 'Max 10:00' })
 })
 
 test('zufaellige Tage: jeder genau einmal, nichts ueberlappt, Laufkunden verzoegern keinen Termin', async () => {
@@ -200,8 +223,8 @@ const fromNow = minutes => new Date(Date.now() + minutes * 60_000).toISOString()
 const book = (user, staff, starts, name = 'Lisa', service = 'schnitt') =>
   as(db, user, 'SELECT create_appointment($1, $2, $3, $4, $5) AS id', [SALON, serviceId(service), staff, starts, name])
 const advance = async (user, staff) => (await as(db, user, 'SELECT advance_queue($1, $2) AS id', [SALON, staff]))[0].id
-const checkIn = (name, service, staff = null) =>
-  as(db, null, 'SELECT check_in_customer($1, $2, $3, $4)', [SALON, serviceId(service), token(name), staff])
+const checkIn = (name, service, staff = null, expert = false) =>
+  as(db, null, 'SELECT check_in_customer($1, $2, $3, $4, $5)', [SALON, serviceId(service), token(name), staff, expert])
 const ticket = async name => (await as(db, null, 'SELECT get_customer_entry($1) AS e', [token(name)]))[0].e
 const entry = async id => (await db.query('SELECT * FROM queue_entries WHERE id = $1', [id])).rows[0]
 
@@ -281,4 +304,67 @@ test('Rechte: Mitarbeiter nur eigene Termine, Fremde und Gaeste nichts', async (
   assert.ok(!JSON.stringify(await board(MAX_LOGIN)).includes('customer_token'))
   assert.deepEqual(await board(STRANGER), [])
   await assert.rejects(board(null), /permission denied/)
+})
+
+test('weiterschalten nimmt dem freien Experten seinen Kunden nicht weg, uebernehmen geht', async () => {
+  await expert(SARA, 'farbe')
+  await checkIn('Farbe', 'farbe')
+  const [{ next }] = await as(db, SALON, 'SELECT advance_queue($1, $2) AS next', [SALON, MAX])
+  assert.equal(next, null)
+  const { id } = await ticket('Farbe')
+  await as(db, MAX_LOGIN, 'SELECT call_queue_entry($1, $2)', [id, MAX])
+  assert.equal((await ticket('Farbe')).status, 'in_service')
+})
+
+test('"Experte" steht fest beim schnellsten Experten an', async () => {
+  await expert(MAX, 'farbe')
+  await assert.rejects(checkIn('Ohne', 'bart', null, true), /kein Experte/)
+  await checkIn('A', 'schnitt', MAX)
+  await checkIn('B', 'farbe', null, true)
+  assert.equal((await ticket('B')).staff.name, 'Max') // obwohl Sara frei ist
+  assert.equal((await ticket('B')).wait_min, 30)
+  await expert(SARA, 'farbe')
+  await checkIn('C', 'farbe', null, true)
+  assert.equal((await ticket('C')).staff.name, 'Sara')
+})
+
+test('Wartemarke zeigt Balken vor mir, aber nicht was gemacht wird', async () => {
+  await checkIn('A', 'farbe', MAX)
+  await checkIn('B', 'schnitt', MAX)
+  await checkIn('Andere', 'schnitt', SARA)
+  await checkIn('C', 'bart', MAX)
+  await as(db, SALON, 'SELECT advance_queue($1, $2)', [SALON, MAX])
+  const { ahead } = await ticket('C')
+  assert.deepEqual(ahead.map(a => a.running), [true, false])
+  for (const a of ahead) assert.deepEqual(Object.keys(a).sort(), ['ends_at', 'running', 'starts_at'])
+  assert.deepEqual((await ticket('A')).ahead, [])
+})
+
+test('Auslastung zaehlt Personen je Mitarbeiter ohne Kundendaten', async () => {
+  await checkIn('A', 'schnitt', MAX)
+  await checkIn('B', 'bart', MAX)
+  await as(db, SALON, 'SELECT advance_queue($1, $2)', [SALON, MAX])
+  const [{ load }] = await as(db, null, 'SELECT get_salon_load($1) AS load', [SALON])
+  assert.equal(load.waiting, 1)
+  assert.equal(load.in_service, 1)
+  const [max, sara] = load.lanes
+  assert.deepEqual([max.staff_id, max.waiting, max.free_in_min], [MAX, 1, 45])
+  assert.deepEqual([sara.staff_id, sara.waiting, sara.free_in_min, sara.running], [SARA, 0, 0, null])
+  assert.doesNotMatch(JSON.stringify(load), /token|customer|Bart|bart|schnitt/)
+})
+
+test('Profil: Topskills nur aus dem eigenen Salon, Fotos nur im eigenen Ordner', async () => {
+  const save = (skills, path = null) => as(db, MAX_LOGIN, 'SELECT update_my_staff_profile($1, $2, $3, $4) AS p', ['Max', '', skills, path])
+  const [{ p }] = await save([serviceId('bart'), uid(999)])
+  assert.deepEqual(p.top_service_ids, [serviceId('bart')])
+  await assert.rejects(save(Object.keys(SERVICES).map(serviceId)), /staff_top_services_max/)
+  await assert.rejects(save([], 'https://fremd.example/x.jpg'), /staff_avatar_own_folder/)
+  await save([], `${SALON}/${MAX}/foto.jpg`)
+
+  const upload = (user, path) => as(db, user, "INSERT INTO storage.objects (bucket_id, name) VALUES ('avatars', $1)", [path])
+  await upload(MAX_LOGIN, `${SALON}/${MAX}/a.jpg`)
+  await upload(SALON, `${SALON}/${SARA}/a.jpg`)
+  await assert.rejects(upload(MAX_LOGIN, `${SALON}/${SARA}/b.jpg`), /row-level security/)
+  await assert.rejects(upload(STRANGER, `${SALON}/${MAX}/b.jpg`), /row-level security/)
+  await assert.rejects(upload(null, `${SALON}/${MAX}/b.jpg`), /row-level security|permission denied/)
 })

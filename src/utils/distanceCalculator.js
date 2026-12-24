@@ -1,5 +1,6 @@
 const EARTH_RADIUS_M = 6_371_000
-const WALKING_SPEED_M_PER_MIN = 80 // ~5 km/h
+const DETOUR = 1.3 // streets are longer than the straight line
+const SPEED_M_PER_MIN = { WALKING: 80, DRIVING: 420 } // ~5 km/h and ~25 km/h in town
 
 /** Haversine formula — returns distance in metres */
 export function haversineMeters(lat1, lng1, lat2, lng2) {
@@ -12,8 +13,14 @@ export function haversineMeters(lat1, lng1, lat2, lng2) {
   return EARTH_RADIUS_M * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-/** Returns estimated travel time in minutes (walking) */
-export function travelTimeMin(lat1, lng1, lat2, lng2) {
-  const meters = haversineMeters(lat1, lng1, lat2, lng2)
-  return meters / WALKING_SPEED_M_PER_MIN
+/** Estimate without a map service. mode: 'WALKING' | 'DRIVING' */
+export function estimateTravel(from, to, mode) {
+  const meters = haversineMeters(from.lat, from.lng, to.lat, to.lng) * DETOUR
+  return { meters: Math.round(meters), minutes: Math.ceil(meters / SPEED_M_PER_MIN[mode]) }
+}
+
+export function distanceLabel(meters) {
+  return meters < 1000
+    ? `${Math.round(meters / 10) * 10} m`
+    : `${(meters / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`
 }

@@ -95,7 +95,7 @@ function StaffLane({ member, entries, next, allStaff, onNext, onCall, onRemove, 
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2 px-1">
-        <Avatar name={member.name} color={member.color} size="sm" />
+        <Avatar name={member.name} color={member.color} path={member.avatar_path} size="sm" />
         <h2 className="text-lg font-bold truncate">{member.name}</h2>
         <Badge color={walkInCount > 0 ? 'blue' : 'gray'} className="ml-auto">
           {walkInCount} wartend

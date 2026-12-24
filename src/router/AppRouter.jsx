@@ -7,12 +7,14 @@ import { useProviderStore } from '../store/providerStore.js'
 import { Spinner } from '../components/ui/Spinner.jsx'
 
 import CheckInPage from '../pages/customer/CheckInPage.jsx'
+import SalonLoadPage from '../pages/customer/SalonLoadPage.jsx'
 import QueueStatusPage from '../pages/customer/QueueStatusPage.jsx'
 import NotificationPage from '../pages/customer/NotificationPage.jsx'
 import DashboardPage from '../pages/provider/DashboardPage.jsx'
 import CatalogPage from '../pages/provider/CatalogPage.jsx'
 import LibraryPage from '../pages/provider/LibraryPage.jsx'
 import StaffPage from '../pages/provider/StaffPage.jsx'
+import StaffMemberPage from '../pages/provider/StaffMemberPage.jsx'
 import SettingsPage from '../pages/provider/SettingsPage.jsx'
 import AppointmentsPage from '../pages/appointments/AppointmentsPage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
@@ -127,6 +129,7 @@ export default function AppRouter() {
         <Routes>
           {/* Customer — no auth */}
           <Route path="/check-in/:qrToken" element={<CheckInPage />} />
+          <Route path="/salon/:qrToken" element={<SalonLoadPage />} />
           <Route path="/status/:customerToken" element={<QueueStatusPage />} />
           <Route path="/notify/:customerToken" element={<NotificationPage />} />
 
@@ -143,6 +146,7 @@ export default function AppRouter() {
           <Route path="/provider/catalog" element={<RequireAdmin><CatalogPage /></RequireAdmin>} />
           <Route path="/provider/library" element={<RequireAdmin><LibraryPage /></RequireAdmin>} />
           <Route path="/provider/staff" element={<RequireAdmin><StaffPage /></RequireAdmin>} />
+          <Route path="/provider/staff/:staffId" element={<RequireAdmin><StaffMemberPage /></RequireAdmin>} />
           <Route path="/provider/settings" element={<RequireAdmin><SettingsPage /></RequireAdmin>} />
           <Route path="/provider/appointments" element={<RequireAdmin><AppointmentsPage /></RequireAdmin>} />
           <Route path="/account" element={<RequireAdmin><AccountPage /></RequireAdmin>} />

@@ -21,7 +21,7 @@ export function CustomerTicket({ entry }) {
             </p>
           )}
           <div className="flex items-center gap-3">
-            {entry.staff_id && <Avatar name={entry.staff?.name} color={entry.staff?.color} />}
+            {entry.staff_id && <Avatar name={entry.staff?.name} color={entry.staff?.color} path={entry.staff?.avatar_path} />}
             <div className="min-w-0">
               <p className="font-semibold leading-snug">{entry.services?.name}</p>
               <p className="text-sm">{entry.staff_id ? `bei ${entry.staff?.name ?? '—'}` : 'beim nächsten freien Mitarbeiter'}</p>

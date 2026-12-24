@@ -1,46 +1,50 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore.js'
-import { updateMyStaffProfile } from '../../services/staffService.js'
+import { saveMyPhoto, updateMyStaffProfile } from '../../services/staffService.js'
+import { getServices } from '../../services/catalogService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
 import { Header } from '../../components/layout/Header.jsx'
-import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
-
-const SPECIALTY_OPTIONS = [
-  'Herrenhaarschnitt', 'Damenhaarschnitt', 'Kinderhaarschnitt',
-  'Bart', 'Rasur', 'Färben', 'Strähnen', 'Dauerwelle', 'Styling'
-]
+import { PhotoPicker } from '../../components/staff/PhotoPicker.jsx'
+import { TopSkillsPicker } from '../../components/staff/TopSkillsPicker.jsx'
 
 export default function StaffProfilePage() {
   const navigate = useNavigate()
   const { staffProfile, setStaffProfile } = useAuthStore()
-  const [name, setName] = useState(staffProfile?.name || '')
-  const [bio, setBio] = useState(staffProfile?.bio || '')
-  const [specialties, setSpecialties] = useState(staffProfile?.specialties || [])
+  const [name, setName] = useState(staffProfile.name)
+  const [bio, setBio] = useState(staffProfile.bio ?? '')
+  const [topServiceIds, setTopServiceIds] = useState(staffProfile.top_service_ids ?? [])
+  const [services, setServices] = useState([])
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState(null)
 
-  function toggleSpecialty(s) {
-    setSpecialties(prev =>
-      prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]
-    )
-  }
+  useEffect(() => {
+    getServices(staffProfile.provider_id).then(setServices)
+      .catch(() => setToast('Die Leistungen konnten nicht geladen werden.'))
+  }, [staffProfile.provider_id])
 
   async function handleSave() {
     setSaving(true)
     try {
-      const updated = await updateMyStaffProfile({ name, bio, specialties })
+      const updated = await updateMyStaffProfile({
+        name, bio, avatarPath: staffProfile.avatar_path,
+        topServiceIds: topServiceIds.filter(id => services.some(s => s.id === id)),
+      })
       setStaffProfile({ ...staffProfile, ...updated })
-      setToast({ message: 'Profil gespeichert', type: 'success' })
+      setToast('Profil gespeichert')
     } catch {
-      setToast({ message: 'Fehler beim Speichern', type: 'error' })
-    } finally {
-      setSaving(false)
+      setToast('Fehler beim Speichern')
     }
+    setSaving(false)
+  }
+
+  async function handlePhoto(blob) {
+    const updated = await saveMyPhoto(staffProfile, blob)
+    setStaffProfile({ ...staffProfile, ...updated })
   }
 
   return (
@@ -49,25 +53,17 @@ export default function StaffProfilePage() {
 
       <div className="p-4 space-y-4">
         <Card>
-          <div className="flex items-center gap-4 mb-4">
-            <Avatar name={name} color={staffProfile?.color} size="lg" />
-            <div>
-              <p className="text-xl font-bold">{name}</p>
-              <p className="text-sm text-gray-500 break-all">{staffProfile?.username || staffProfile?.email || ''}</p>
-            </div>
-          </div>
+          <PhotoPicker member={staffProfile} onSave={handlePhoto} />
+          <p className="mt-3 text-xs text-gray-500">Das Foto ist freiwillig. Du kannst es jederzeit entfernen.</p>
+        </Card>
 
-          <label className="field-label">Name</label>
-          <input
-            className="field mb-3"
-            value={name}
-            onChange={e => setName(e.target.value)}
-          />
+        <Card>
+          <label htmlFor="profile-name" className="field-label">Name</label>
+          <input id="profile-name" className="field mb-3" value={name} onChange={e => setName(e.target.value)} />
 
-          <label className="field-label">Kurz-Bio</label>
+          <label htmlFor="profile-bio" className="field-label">Kurz vorgestellt</label>
           <textarea
-            className="field resize-none"
-            rows={3}
+            id="profile-bio" className="field resize-none" rows={2} maxLength={160}
             placeholder="Z.B. 10 Jahre Erfahrung, spezialisiert auf…"
             value={bio}
             onChange={e => setBio(e.target.value)}
@@ -75,22 +71,11 @@ export default function StaffProfilePage() {
         </Card>
 
         <Card>
-          <p className="text-lg font-bold mb-3">Spezialisierungen</p>
-          <div className="flex flex-wrap gap-2">
-            {SPECIALTY_OPTIONS.map(s => (
-              <button
-                key={s}
-                onClick={() => toggleSpecialty(s)}
-                className={`chip ${
-specialties.includes(s) ? 'chip-on' : 'chip-off'}`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <TopSkillsPicker services={services} selected={topServiceIds} onChange={setTopServiceIds}
+            hint="Was machst du am liebsten und am besten? Kunden sehen das bei der Auswahl." />
         </Card>
 
-        <Button className="w-full" onClick={handleSave} disabled={saving}>
+        <Button className="w-full" onClick={handleSave} disabled={saving || services.length === 0}>
           {saving ? 'Speichern…' : 'Profil speichern'}
         </Button>
         <Button variant="secondary" className="w-full" onClick={() => navigate('/staff/password')}>
@@ -98,7 +83,7 @@ specialties.includes(s) ? 'chip-on' : 'chip-off'}`}
         </Button>
       </div>
 
-      {toast && <Toast message={toast.message} onDone={() => setToast(null)} />}
+      {toast && <Toast key={toast} message={toast} onDone={() => setToast(null)} />}
       <BottomNav staff />
     </AppShell>
   )

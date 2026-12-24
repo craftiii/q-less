@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { saveAvatar } from './avatarService.js'
 
 export async function getStaff(providerId) {
   const { data, error } = await supabase
@@ -6,6 +7,12 @@ export async function getStaff(providerId) {
     .select('*')
     .eq('provider_id', providerId)
     .order('created_at')
+  if (error) throw error
+  return data
+}
+
+export async function getStaffMember(staffId) {
+  const { data, error } = await supabase.from('staff').select('*').eq('id', staffId).single()
   if (error) throw error
   return data
 }
@@ -21,7 +28,7 @@ export async function getActiveStaff(providerId) {
   return data
 }
 
-/** Public (anon-safe) staff list for check-in — id, name and color only */
+/** Public (anon-safe) staff list for check-in */
 export async function getPublicStaff(providerId) {
   const { data, error } = await supabase.rpc('get_public_staff', { p_provider_id: providerId })
   if (error) throw error
@@ -80,8 +87,14 @@ export const resetStaffPassword = (staffId, password) =>
 export const inviteStaffMember = (staffId, email) =>
   callStaffAccount({ mode: 'invite', staff_id: staffId, email })
 
-export const deleteStaffMember = (staffId) =>
-  callStaffAccount({ mode: 'delete', staff_id: staffId })
+export const saveStaffPhoto = (member, blob) =>
+  saveAvatar(member, blob, path => updateStaffMember(member.id, { avatar_path: path }))
+
+export async function deleteStaffMember(member) {
+  // The photo first: without the staff row nobody is allowed to delete it any more
+  if (member.avatar_path) await saveStaffPhoto(member, null)
+  await callStaffAccount({ mode: 'delete', staff_id: member.id })
+}
 
 export async function changeMyStaffPassword(password) {
   const { error } = await supabase.auth.updateUser({ password })
@@ -94,10 +107,21 @@ export async function changeMyStaffPassword(password) {
   if (confirmError) throw new Error('Passwort gespeichert, aber die Bestätigung fehlt. Bitte neu anmelden.')
 }
 
-export async function updateMyStaffProfile({ name, bio, specialties }) {
+export async function updateMyStaffProfile({ name, bio, topServiceIds, avatarPath }) {
   const { data, error } = await supabase.rpc('update_my_staff_profile', {
-    p_name: name, p_bio: bio, p_specialties: specialties,
+    p_name: name, p_bio: bio, p_top_service_ids: topServiceIds, p_avatar_path: avatarPath,
   })
   if (error) throw error
   return data
+}
+
+/** Saves only the photo, the rest of the profile stays as stored. Returns the stored profile */
+export async function saveMyPhoto(profile, blob) {
+  let stored
+  await saveAvatar(profile, blob, async path => {
+    stored = await updateMyStaffProfile({
+      name: profile.name, bio: profile.bio, topServiceIds: profile.top_service_ids, avatarPath: path,
+    })
+  })
+  return stored
 }

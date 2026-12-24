@@ -74,7 +74,7 @@ CREATE TABLE catalog_templates (
 
 ## DB Functions (Server-Side Only)
 
-Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`.
+Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick_next_entry` in `011_arrival_order.sql`, everything about profiles, experts and load (incl. `plan_queue`, `advance_queue`, `check_in_customer`, `get_customer_entry`) in `012_profiles_experts_load.sql`.
 
 | Function | Who | What |
 |---|---|---|
@@ -84,7 +84,9 @@ Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`.
 | `call_queue_entry` | owner, own lane for staff | Calls one specific customer (appointment arrived early) |
 | `create_appointment` | owner, staff for themselves | Rejects overlaps, past times, missing name |
 | `get_queue_board`, `get_appointments` | owner, staff | Today's queue / appointments of one day |
-| `check_in_customer`, `get_customer_entry` | anyone with QR / token | Join the queue / own ticket with place and wait_min |
+| `check_in_customer`, `get_customer_entry` | anyone with QR / token | Join the queue / own ticket with place, wait_min, bars of the customers ahead (never what is done) |
+| `get_salon_load` | anyone with QR | Queue per staff member as numbers and times, no customer data |
+| `update_my_staff_profile` | staff | Own name, bio, photo, top skills |
 
 ---
 
@@ -136,9 +138,15 @@ Calculated only on the server (`plan_queue`), tested in `tests/queue-plan.test.j
 
 1. A due appointment goes before walk-ins.
 2. A walk-in is called only if duration + buffer fits before the next appointment. A shorter service may fill the gap.
-3. Customers who chose this staff member go before "Egal", then order of arrival.
+3. Among walk-ins only the order of arrival counts, whether they chose this staff member or "Egal".
 4. Customers of a paused staff member count as "Egal". Their appointments must be reassigned by the owner.
 5. A service that overruns counts as one more minute.
+
+6. "Egal wer": if several staff members are free at the same moment, the one with this service as top skill gets the customer. Nobody waits longer for it.
+7. "Experte": the customer queues with the expert who gets to them first.
+
+Top skills = `staff.top_service_ids`, at most 3 services of the salon. Photos: storage bucket `avatars`, path `<provider_id>/<staff_id>/<file>.jpg` in `staff.avatar_path`.
+Salon position = `providers.lat/lng`.
 
 GPS path (precise):    notify when travel_time_min >= total_wait - ALERT_THRESHOLD_MIN
 Fallback path (no GPS): notify purely time-based at total_wait - ALERT_THRESHOLD_MIN

@@ -1,15 +1,18 @@
 import { useEffect, useState, useRef } from 'react'
-import { useParams } from 'react-router-dom'
-import { BellRing, Check, Hand, MapPin } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+import { BellRing, Check, Hand } from 'lucide-react'
 import { getEntry, cancelEntry } from '../../services/queueService.js'
 import { useGeolocation } from '../../hooks/useGeolocation.js'
+import { useTravel } from '../../hooks/useTravel.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { CustomerTicket } from '../../components/queue/CustomerTicket.jsx'
+import { AheadBars } from '../../components/queue/AheadBars.jsx'
+import { TravelCard } from '../../components/map/TravelCard.jsx'
 import { StateMessage } from '../../components/ui/StateMessage.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
-import { GPS_STATE, QUEUE_STATUS } from '../../config/constants.js'
+import { QUEUE_STATUS } from '../../config/constants.js'
 import { useGeoStore } from '../../store/geoStore.js'
 
 function requestBrowserNotificationPermission() {
@@ -32,7 +35,8 @@ export default function QueueStatusPage() {
   const [cancelled, setCancelled] = useState(false)
   const [alertBanner, setAlertBanner] = useState(false)
   const prevStaffId = useRef(null)
-  const { gpsState } = useGeoStore()
+  const { gpsState, lat, lng } = useGeoStore()
+  const [travelMode, setTravelMode] = useState('WALKING')
 
   useEffect(() => {
     requestBrowserNotificationPermission()
@@ -56,12 +60,12 @@ export default function QueueStatusPage() {
 
   useGeolocation(gpsEnabled)
   const waitMin = entry?.wait_min
+  const travel = useTravel(entry?.salon, travelMode)
   useNotification({
     waitTimeMin: waitMin,
     customerToken,
     alertSent: entry?.alert_sent,
-    providerLat: null,
-    providerLng: null,
+    travelMin: travel?.minutes ?? null,
     onAlert: () => setAlertBanner(true),
   })
 
@@ -117,23 +121,23 @@ export default function QueueStatusPage() {
 
         <CustomerTicket entry={entry} />
 
-        {gpsState === GPS_STATE.OFF && !gpsEnabled && (
-          <div className="rounded-2xl bg-white/10 p-4">
-            <p className="mb-3 flex gap-3 text-sm">
-              <MapPin size={22} className="shrink-0" aria-hidden="true" />
-              GPS aktivieren für rechtzeitige Benachrichtigung, wenn du unterwegs bist.
-            </p>
-            <Button variant="onDark" className="w-full" onClick={() => setGpsEnabled(true)}>
-              GPS aktivieren
-            </Button>
-          </div>
-        )}
-        {gpsState === GPS_STATE.PRECISE && (
-          <p className="text-center text-sm text-brand-100">GPS aktiv. Wir benachrichtigen dich rechtzeitig.</p>
-        )}
-        {gpsState === GPS_STATE.COARSE && (
-          <p className="text-center text-sm text-ticket-200">GPS ungenau. Wir benachrichtigen dich nach Zeit.</p>
-        )}
+        <AheadBars ahead={entry.ahead} />
+
+        <TravelCard
+          salon={entry.salon}
+          enabled={gpsEnabled}
+          onEnable={() => setGpsEnabled(true)}
+          gpsState={gpsState}
+          position={lat != null ? { lat, lng } : null}
+          travel={travel}
+          mode={travelMode}
+          onMode={setTravelMode}
+          waitMin={waitMin}
+        />
+
+        <Link to={`/salon/${entry.salon.qr_token}`} className="py-2 text-center font-semibold underline underline-offset-4">
+          Wie voll ist es gerade?
+        </Link>
 
         <Button variant="onDark" className="mt-auto w-full" disabled={cancelling} onClick={handleCancel}>
           {cancelling ? <Spinner size="sm" /> : 'Ausreihen'}

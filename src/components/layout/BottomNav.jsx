@@ -5,7 +5,7 @@ const ownerTabs = [
   { to: '/provider',              label: 'Schlange',   icon: Ticket },
   { to: '/provider/appointments', label: 'Termine',    icon: CalendarDays },
   { to: '/provider/catalog',      label: 'Leistungen', icon: Scissors, also: '/provider/library' },
-  { to: '/provider/staff',        label: 'Team',       icon: UsersRound },
+  { to: '/provider/staff',        label: 'Team',       icon: UsersRound, sub: '/provider/staff/' },
   { to: '/provider/settings',     label: 'Salon',      icon: Store, also: '/account' },
 ]
 
@@ -19,8 +19,8 @@ export function BottomNav({ staff = false }) {
   const { pathname } = useLocation()
   return (
     <nav className="bleed sticky bottom-0 z-20 mt-auto bg-white border-t border-gray-200 flex" style={{ '--bleed': '#ffffff' }}>
-      {(staff ? staffTabs : ownerTabs).map(({ to, also, label, icon: Icon }) => {
-        const active = pathname === to || pathname === also
+      {(staff ? staffTabs : ownerTabs).map(({ to, also, sub, label, icon: Icon }) => {
+        const active = pathname === to || pathname === also || (sub && pathname.startsWith(sub))
         return (
           <Link
             key={to}

@@ -13,7 +13,13 @@ export async function createTestDb() {
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
       $$ SELECT nullif(current_setting('test.uid', true), '')::uuid $$;
     GRANT USAGE ON SCHEMA auth TO anon, authenticated;
-    CREATE PUBLICATION supabase_realtime;`)
+    CREATE PUBLICATION supabase_realtime;
+    CREATE SCHEMA storage;
+    CREATE TABLE storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+    CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text);
+    ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+    GRANT USAGE ON SCHEMA storage TO anon, authenticated;
+    GRANT SELECT, INSERT, DELETE ON storage.objects TO anon, authenticated;`)
   for (const file of fs.readdirSync(MIGRATIONS).sort()) {
     await db.exec(fs.readFileSync(new URL(file, MIGRATIONS), 'utf8'))
   }

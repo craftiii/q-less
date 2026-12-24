@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { useGeoStore } from '../store/geoStore.js'
-import { travelTimeMin } from '../utils/distanceCalculator.js'
 import { markAlertSent } from '../services/queueService.js'
 import { GPS_STATE, ALERT_THRESHOLD_MIN } from '../config/constants.js'
 
@@ -22,8 +21,9 @@ async function fireNotification(waitTimeMin) {
   }
 }
 
-export function useNotification({ waitTimeMin, customerToken, alertSent, providerLat, providerLng, onAlert }) {
-  const { gpsState, lat, lng } = useGeoStore()
+/** travelMin = null: way unknown, the alert is purely time-based */
+export function useNotification({ waitTimeMin, customerToken, alertSent, travelMin, onAlert }) {
+  const { gpsState } = useGeoStore()
   const fired = useRef(false)
 
   useEffect(() => {
@@ -32,9 +32,8 @@ export function useNotification({ waitTimeMin, customerToken, alertSent, provide
 
     let shouldAlert = false
 
-    if (gpsState === GPS_STATE.PRECISE && lat != null && providerLat != null) {
-      const travel = travelTimeMin(lat, lng, providerLat, providerLng)
-      shouldAlert = travel >= waitTimeMin - ALERT_THRESHOLD_MIN
+    if (gpsState === GPS_STATE.PRECISE && travelMin != null) {
+      shouldAlert = travelMin >= waitTimeMin - ALERT_THRESHOLD_MIN
     } else {
       shouldAlert = waitTimeMin <= ALERT_THRESHOLD_MIN
     }
@@ -45,5 +44,5 @@ export function useNotification({ waitTimeMin, customerToken, alertSent, provide
       fireNotification(waitTimeMin).catch(console.error)
       onAlert?.()
     }
-  }, [waitTimeMin, gpsState, lat, lng])
+  }, [waitTimeMin, gpsState, travelMin])
 }

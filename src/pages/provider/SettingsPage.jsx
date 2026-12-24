@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
-import { ChevronRight, User } from 'lucide-react'
+import { ChevronRight, MapPin, User, Users } from 'lucide-react'
 import { useProviderStore } from '../../store/providerStore.js'
 import { updateProvider } from '../../services/providerService.js'
+import { useSalonLocation } from '../../hooks/useSalonLocation.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
@@ -17,6 +18,9 @@ export default function SettingsPage() {
   const [address, setAddress] = useState(provider?.address ?? '')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+
+  const location = useSalonLocation(async position => setProvider(await updateProvider(provider.id, position)))
+  const hasLocation = provider?.lat != null
 
   const checkInUrl = provider ? `${window.location.origin}/check-in/${provider.qr_token}` : ''
 
@@ -54,6 +58,26 @@ export default function SettingsPage() {
               {saving ? <Spinner size="sm" /> : saved ? 'Gespeichert' : 'Speichern'}
             </Button>
           </form>
+        </Card>
+
+        <Card className="space-y-3">
+          <h2 className="text-lg font-bold">Standort für Karte und Wegzeit</h2>
+          <p className="flex gap-2 text-sm text-gray-600">
+            <MapPin size={20} className="shrink-0 text-brand-500" aria-hidden="true" />
+            {hasLocation
+              ? <a className="underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${provider.lat},${provider.lng}`}>Gespeichert. Auf der Karte prüfen</a>
+              : 'Noch nicht festgelegt. Kunden sehen erst danach, wie lange sie zu dir brauchen.'}
+          </p>
+          {location.canSearchAddress && (
+            <Button variant="secondary" className="w-full" disabled={location.busy || !provider?.address}
+              onClick={() => location.fromAddress(provider.address)}>
+              Aus der Adresse übernehmen
+            </Button>
+          )}
+          <Button variant="secondary" className="w-full" disabled={location.busy} onClick={location.fromHere}>
+            {location.busy ? <Spinner size="sm" /> : 'Ich bin gerade im Salon'}
+          </Button>
+          {location.error && <p className="text-sm text-red-700" role="alert">{location.error}</p>}
         </Card>
 
         <Card className="flex flex-col items-center gap-4">
@@ -107,6 +131,12 @@ export default function SettingsPage() {
         <a href={checkInUrl} target="_blank" rel="noreferrer" className="block">
           <Button variant="secondary" className="w-full" tabIndex={-1}>Check-in-Seite öffnen</Button>
         </a>
+
+        <Link to={`/salon/${provider?.qr_token}`} className="flex min-h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 font-semibold">
+          <Users size={22} className="text-brand-500" aria-hidden="true" />
+          Auslastung, wie Kunden sie sehen
+          <ChevronRight size={22} className="ml-auto text-gray-400" aria-hidden="true" />
+        </Link>
 
         <Link to="/account" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 font-semibold">
           <User size={22} className="text-brand-500" aria-hidden="true" />

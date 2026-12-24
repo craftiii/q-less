@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, CircleAlert, DoorClosed, Shuffle } from 'lucide-react'
+import { Link, useParams, useNavigate } from 'react-router-dom'
+import { ArrowLeft, ChevronRight, CircleAlert, DoorClosed, Shuffle, Star, Users } from 'lucide-react'
 import { getProviderByQrToken } from '../../services/providerService.js'
 import { getServices } from '../../services/catalogService.js'
 import { getPublicStaff } from '../../services/staffService.js'
 import { createEntry } from '../../services/queueService.js'
 import { getOrCreateCustomerToken } from '../../utils/qrCodeHelper.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
-import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { SelectRow } from '../../components/ui/SelectRow.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { StateMessage } from '../../components/ui/StateMessage.jsx'
+import { StaffIndexCard } from '../../components/staff/StaffIndexCard.jsx'
+import { useSalonLoad } from '../../hooks/useSalonLoad.js'
+import { peopleLabel, peopleInQueue } from '../../utils/salonLoad.js'
+
+const ANYONE = 'anyone'
+const EXPERT = 'expert'
 
 export default function CheckInPage() {
   const { qrToken } = useParams()
@@ -20,7 +25,7 @@ export default function CheckInPage() {
   const [services, setServices] = useState([])
   const [staff, setStaff] = useState([])
   const [selectedService, setSelectedService] = useState(null)
-  const [selectedStaff, setSelectedStaff] = useState(null) // null = auto
+  const [selectedStaff, setSelectedStaff] = useState(ANYONE) // ANYONE, EXPERT or a staff id
   const [step, setStep] = useState('service') // 'service' | 'staff'
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -38,10 +43,13 @@ export default function CheckInPage() {
       .finally(() => setLoading(false))
   }, [qrToken])
 
+  const load = useSalonLoad(provider?.id)
+  const experts = staff.filter(m => m.top_service_ids.includes(selectedService))
   const needsStaffStep = staff.length > 0 && provider?.staff_assignment === 'customer_choice'
 
   function handleServiceSelect(serviceId) {
     setSelectedService(serviceId)
+    if (selectedStaff === EXPERT) setSelectedStaff(ANYONE) // another service, maybe without an expert
     if (needsStaffStep) setStep('staff')
   }
 
@@ -53,7 +61,8 @@ export default function CheckInPage() {
         providerId: provider.id,
         serviceId: selectedService,
         customerToken: token,
-        staffId: selectedStaff,
+        staffId: [ANYONE, EXPERT].includes(selectedStaff) ? null : selectedStaff,
+        expert: selectedStaff === EXPERT,
       })
       navigate(`/status/${token}`)
     } catch (e) {
@@ -90,6 +99,13 @@ export default function CheckInPage() {
       <div className="flex-1 space-y-3 px-4 py-5">
         {step === 'service' && (
           <>
+            {load && (
+              <Link to={`/salon/${qrToken}`} className="mb-2 flex min-h-14 items-center gap-3 rounded-2xl bg-brand-50 px-4 font-semibold text-brand-700">
+                <Users size={22} aria-hidden="true" />
+                {peopleInQueue(load) === 0 ? 'Gerade wartet niemand' : `Gerade ${peopleLabel(peopleInQueue(load))} in der Schlange`}
+                <ChevronRight size={22} className="ml-auto" aria-hidden="true" />
+              </Link>
+            )}
             <h2 className="text-xl font-bold">Wähle eine Leistung</h2>
             {services.map(s => (
               <SelectRow key={s.id} selected={selectedService === s.id} onClick={() => handleServiceSelect(s.id)}>
@@ -108,22 +124,41 @@ export default function CheckInPage() {
             <h2 className="text-xl font-bold">Zu wem möchtest du?</h2>
 
             {/* Any available option */}
-            <SelectRow selected={selectedStaff === null} onClick={() => setSelectedStaff(null)}>
+            <SelectRow selected={selectedStaff === ANYONE} onClick={() => setSelectedStaff(ANYONE)}>
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600">
                 <Shuffle size={20} aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-lg font-semibold leading-snug">Egal</span>
+                <span className="block text-lg font-semibold leading-snug">Egal wer</span>
                 <span className="block text-sm text-gray-500">Wer zuerst frei ist</span>
               </span>
             </SelectRow>
 
-            {staff.map(member => (
-              <SelectRow key={member.id} selected={selectedStaff === member.id} onClick={() => setSelectedStaff(member.id)}>
-                <Avatar name={member.name} color={member.color} />
-                <span className="text-lg font-semibold min-w-0">{member.name}</span>
+            {experts.length > 0 && (
+              <SelectRow selected={selectedStaff === EXPERT} onClick={() => setSelectedStaff(EXPERT)}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ticket-400 text-brand-900">
+                  <Star size={20} aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-lg font-semibold leading-snug">Experte</span>
+                  <span className="block text-sm text-gray-500">Macht das am liebsten und besten. Kann länger dauern.</span>
+                </span>
               </SelectRow>
-            ))}
+            )}
+
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              {staff.map(member => (
+                <StaffIndexCard
+                  key={member.id}
+                  member={member}
+                  skills={services.filter(s => member.top_service_ids.includes(s.id)).map(s => s.name)}
+                  expert={experts.includes(member)}
+                  lane={load?.lanes.find(l => l.staff_id === member.id)}
+                  selected={selectedStaff === member.id}
+                  onClick={() => setSelectedStaff(member.id)}
+                />
+              ))}
+            </div>
           </>
         )}
       </div>
