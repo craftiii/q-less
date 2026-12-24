@@ -11,6 +11,7 @@ import { formatDateTime } from '../../utils/dateTime.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
+import { InviteFriends } from '../../components/customer/InviteFriends.jsx'
 import { NearbyLink } from '../../components/customer/NearbyLink.jsx'
 import { QueueUpCard } from '../../components/customer/QueueUpCard.jsx'
 import { SalonRow } from '../../components/customer/SalonRow.jsx'
@@ -100,6 +101,8 @@ export default function CustomerProfilePage() {
                 </Card>
               ))}
             </section>
+
+            <InviteFriends />
 
             {auth.role === 'customer' && <UpgradeLinks />}
 

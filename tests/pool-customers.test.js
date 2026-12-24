@@ -10,6 +10,7 @@ beforeEach(async () => {
   await db.exec(`
     DELETE FROM providers; DELETE FROM auth.users;
     INSERT INTO auth.users VALUES ('${SALON}', 'chef@test'), ('${OTHER}', 'fremd@test'), ('${LENA_LOGIN}', 'lena@test'), ('${KUNDE}', 'kunde@test');
+    INSERT INTO invites (user_id) VALUES ('${KUNDE}');
     INSERT INTO providers (id, name, qr_token) VALUES ('${SALON}', 'Salon', 'qr'), ('${OTHER}', 'Fremd', 'qr2');
     UPDATE providers SET approved_at = now();
     INSERT INTO services (id, provider_id, name, duration_min) VALUES ('${CUT}', '${SALON}', 'Schnitt', 30);

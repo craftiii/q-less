@@ -13,6 +13,7 @@ import { useAuthStore } from '../store/authStore.js'
 import { useProviderStore } from '../store/providerStore.js'
 import { Spinner } from '../components/ui/Spinner.jsx'
 
+import WelcomePage from '../pages/WelcomePage.jsx'
 import CheckInPage from '../pages/customer/CheckInPage.jsx'
 import SalonLoadPage from '../pages/customer/SalonLoadPage.jsx'
 import QueueStatusPage from '../pages/customer/QueueStatusPage.jsx'
@@ -172,7 +173,7 @@ function RequireLogin({ children }) {
 function RootRedirect() {
   const { user, role, isPlatformAdmin, support, loading } = useAuthStore()
   if (loading) return null
-  return <Navigate to={user ? homePath({ role, isPlatformAdmin, support }) : '/login'} replace />
+  return user ? <Navigate to={homePath({ role, isPlatformAdmin, support })} replace /> : <WelcomePage />
 }
 
 export default function AppRouter() {

@@ -12,6 +12,7 @@ beforeEach(async () => {
     DELETE FROM providers; DELETE FROM auth.users;
     INSERT INTO auth.users VALUES ('${OLD}', 'alt@test'), ('${NEW}', 'neu@test'), ('${ADMIN}', 'admin@test');
     INSERT INTO platform_admins VALUES ('${ADMIN}');
+    INSERT INTO invites (user_id) VALUES ('${NEW}');
     INSERT INTO providers (id, name, qr_token, lat, lng, approved_at, approved_name) VALUES
       ('${OLD}', 'Salon Alt', 'alt', 50.93, 11.58, now(), 'Salon Alt'), ('${uid(4)}', 'Salon Zwei', 'zwei', 50.93, 11.57, now(), 'Salon Zwei');`)
   // so legt die App einen Salon an

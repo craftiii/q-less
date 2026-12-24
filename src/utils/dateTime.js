@@ -39,3 +39,6 @@ export function monthDays(month) {
   const length = new Date(year, number, 0).getDate()
   return [...Array(before).fill(null), ...Array.from({ length }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)]
 }
+
+export const formatDate = iso =>
+  new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })

@@ -68,7 +68,7 @@ export default function LoginPage() {
       </Card>
       <div className="flex justify-between text-sm">
         <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Passwort vergessen?</Link>
-        <Link to="/join" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Konto anlegen</Link>
+        <Link to="/join" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Einladungscode einlösen</Link>
       </div>
     </AuthShell>
   )

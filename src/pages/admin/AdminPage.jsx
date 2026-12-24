@@ -7,6 +7,7 @@ import { licenseState } from '../../utils/license.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { SupportStrip } from '../../components/support/SupportStrip.jsx'
+import { InvitesCard } from '../../components/admin/InvitesCard.jsx'
 import { SalonLicenseCard } from '../../components/admin/SalonLicenseCard.jsx'
 import { SecondFactorCard } from '../../components/admin/SecondFactorCard.jsx'
 import { SupportCodeCard } from '../../components/admin/SupportCodeCard.jsx'
@@ -55,6 +56,7 @@ export default function AdminPage() {
       <div className="grid flex-1 grid-cols-1 content-start gap-5 px-4 py-5 md:grid-cols-[2fr_3fr]">
         <div className="space-y-4">
           <SupportCodeCard onSubmit={enterSalon} />
+          <InvitesCard />
           {!support && <Views />}
           <SecondFactorCard />
         </div>

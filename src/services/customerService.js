@@ -8,7 +8,8 @@ async function rpc(name, params) {
 
 /** Own profile with active tickets, favourites and history, null without a profile */
 export const getMyCustomer = () => rpc('get_my_customer')
-export const saveMyCustomer = (name, customerToken) => rpc('save_my_customer', { p_name: name, p_customer_token: customerToken })
+/** The invite code is only needed for a new account */
+export const saveMyCustomer = (name, customerToken, inviteCode) => rpc('save_my_customer', { p_name: name, p_customer_token: customerToken, p_invite_code: inviteCode || null })
 export const setMyFavorite = (qrToken, on) => rpc('set_my_favorite', { p_qr_token: qrToken, p_on: on })
 export const deleteMyCustomer = () => rpc('delete_my_customer')
 
