@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Heart, LogOut, Ticket } from 'lucide-react'
-import { supabase } from '../../services/supabase.js'
+import { Heart, Ticket } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore.js'
 import { useGeoStore } from '../../store/geoStore.js'
 import { useGeolocation } from '../../hooks/useGeolocation.js'
@@ -10,6 +9,7 @@ import { useMyCustomer } from '../../hooks/useMyCustomer.js'
 import { formatDateTime } from '../../utils/dateTime.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
+import { LogoutButton } from '../../components/layout/LogoutButton.jsx'
 import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
 import { NearbyLink } from '../../components/customer/NearbyLink.jsx'
 import { SalonRow } from '../../components/customer/SalonRow.jsx'
@@ -50,9 +50,7 @@ export default function CustomerProfilePage() {
       {toast && <Toast key={toast} message={toast} onDone={() => setToast(null)} />}
       <Header title={customer ? `Hallo ${customer.name}` : 'Dein Profil'} onBack={role === 'customer' ? undefined : () => navigate(-1)}
         action={role === 'customer' && (
-          <button onClick={() => supabase.auth.signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold hover:bg-white/15">
-            <LogOut size={18} aria-hidden="true" />Abmelden
-          </button>
+          <LogoutButton />
         )} />
       <div className="flex-1 space-y-6 px-4 py-5">
         {error && <p className="text-red-700" role="alert">{error}</p>}

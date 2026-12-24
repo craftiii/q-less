@@ -9,6 +9,7 @@ import { PLAN_LABELS, licenseState } from '../../utils/license.js'
 import { useSalonLocation } from '../../hooks/useSalonLocation.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
+import { LogoutButton } from '../../components/layout/LogoutButton.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
 import { BannerCard } from '../../components/provider/BannerCard.jsx'
 import { LicenseNotice } from '../../components/provider/LicenseNotice.jsx'
@@ -43,7 +44,7 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <Header title="Salon" />
+      <Header title="Salon" action={!support && <LogoutButton />} />
       <LicenseNotice provider={provider} />
       <div className="flex-1 p-4 space-y-4">
         {provider && <TodayCard providerId={provider.id} />}
@@ -166,7 +167,7 @@ export default function SettingsPage() {
 
         {!support && <Link to="/account" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 font-semibold">
           <User size={22} className="text-brand-500" aria-hidden="true" />
-          Konto, Passwort, Abmelden
+          E-Mail und Passwort
           <ChevronRight size={22} className="ml-auto text-gray-400" aria-hidden="true" />
         </Link>}
 

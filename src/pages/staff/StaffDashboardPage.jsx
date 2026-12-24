@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { Coffee, LogOut } from 'lucide-react'
+import { Coffee } from 'lucide-react'
 import { supabase } from '../../services/supabase.js'
 import { useAuthStore } from '../../store/authStore.js'
 import { advanceQueue, callEntry, getQueueBoard, removeFromQueue } from '../../services/queueService.js'
@@ -10,6 +10,7 @@ import { AppShell } from '../../components/layout/AppShell.jsx'
 import { ViewSwitch } from '../../components/layout/ViewSwitch.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
 import { Header } from '../../components/layout/Header.jsx'
+import { LogoutButton } from '../../components/layout/LogoutButton.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { StatStrip } from '../../components/ui/StatStrip.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -120,9 +121,7 @@ export default function StaffDashboardPage() {
       <Header
         title={staffProfile?.name || 'Meine Queue'}
         action={
-          <button onClick={() => supabase.auth.signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 -mr-2.5 text-sm font-semibold hover:bg-white/15">
-            <LogOut size={18} aria-hidden="true" />Abmelden
-          </button>
+          <LogoutButton />
         }
       />
 

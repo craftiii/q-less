@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabase.js'
+import { signOut } from '../../services/authService.js'
 import { useAuthStore } from '../../store/authStore.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
@@ -53,13 +54,13 @@ export default function AccountPage() {
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    await signOut()
     navigate('/login', { replace: true })
   }
 
   async function handleDelete() {
     if (!confirm('Konto wirklich löschen? Alle Daten gehen verloren.')) return
-    await supabase.auth.signOut()
+    await signOut()
     navigate('/login', { replace: true })
   }
 

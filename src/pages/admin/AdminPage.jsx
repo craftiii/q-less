@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
-import { supabase } from '../../services/supabase.js'
 import { useAuthStore } from '../../store/authStore.js'
 import { useProviderStore } from '../../store/providerStore.js'
 import { useAdminPortal } from '../../hooks/useAdminPortal.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
+import { LogoutButton } from '../../components/layout/LogoutButton.jsx'
 import { SupportStrip } from '../../components/support/SupportStrip.jsx'
 import { SalonLicenseCard } from '../../components/admin/SalonLicenseCard.jsx'
 import { SupportCodeCard } from '../../components/admin/SupportCodeCard.jsx'
@@ -53,9 +52,7 @@ export default function AdminPage() {
       <SupportStrip />
       <Header title="Adminportal" onBack={role === 'admin' ? () => navigate('/provider/settings') : undefined}
         action={role !== 'admin' && (
-          <button onClick={() => supabase.auth.signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold hover:bg-white/15">
-            <LogOut size={18} aria-hidden="true" />Abmelden
-          </button>
+          <LogoutButton />
         )} />
       <div className="grid flex-1 content-start gap-5 px-4 py-5 md:grid-cols-[2fr_3fr]">
         <div className="space-y-4">
