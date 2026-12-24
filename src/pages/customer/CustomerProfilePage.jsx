@@ -9,6 +9,7 @@ import { useMyCustomer } from '../../hooks/useMyCustomer.js'
 import { homePath } from '../../utils/accountMenu.js'
 import { formatDateTime } from '../../utils/dateTime.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { LegalLinks } from '../../components/legal/LegalLinks.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
 import { InviteFriends } from '../../components/customer/InviteFriends.jsx'
@@ -113,6 +114,7 @@ export default function CustomerProfilePage() {
             </section>
           </>
         )}
+        <LegalLinks className="text-gray-600" />
       </div>
     </AppShell>
   )

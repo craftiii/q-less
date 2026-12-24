@@ -6,6 +6,7 @@ import { useGeolocation } from '../../hooks/useGeolocation.js'
 import { useTravel } from '../../hooks/useTravel.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { LegalLinks } from '../../components/legal/LegalLinks.jsx'
 import { CustomerTicket } from '../../components/queue/CustomerTicket.jsx'
 import { AheadBars } from '../../components/queue/AheadBars.jsx'
 import { TravelCard } from '../../components/map/TravelCard.jsx'
@@ -155,6 +156,7 @@ export default function QueueStatusPage() {
         <Button variant="onDark" className="mt-auto w-full" disabled={cancelling} onClick={handleCancel}>
           {cancelling ? <Spinner size="sm" /> : 'Ausreihen'}
         </Button>
+        <LegalLinks className="text-brand-100" />
       </div>
     </AppShell>
   )

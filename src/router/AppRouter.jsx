@@ -42,6 +42,8 @@ import AccountPage from '../pages/auth/AccountPage.jsx'
 import StaffDashboardPage from '../pages/staff/StaffDashboardPage.jsx'
 import StaffProfilePage from '../pages/staff/StaffProfilePage.jsx'
 import StaffPasswordPage from '../pages/staff/StaffPasswordPage.jsx'
+import ImprintPage from '../pages/legal/ImprintPage.jsx'
+import PrivacyPage from '../pages/legal/PrivacyPage.jsx'
 
 const NO_ACCESS = { platform_admin: false, support: null }
 
@@ -180,54 +182,65 @@ export default function AppRouter() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <AuthLoader>
-        <Routes>
-          {/* Customer — no auth */}
-          <Route path="/check-in/:qrToken" element={<CheckInPage />} />
-          <Route path="/salon/:qrToken" element={<SalonLoadPage />} />
-          <Route path="/status/:customerToken" element={<QueueStatusPage />} />
-          <Route path="/notify/:customerToken" element={<NotificationPage />} />
-
-          <Route path="/nearby" element={<NearbyPage />} />
-          <Route path="/scan" element={<ScanPage />} />
-          <Route path="/salons" element={<RequireLogin><SalonsPage /></RequireLogin>} />
-          <Route path="/join" element={<JoinPage />} />
-          <Route path="/upgrade/:target" element={<RequireLogin><UpgradePage /></RequireLogin>} />
-          <Route path="/me" element={<RequireLogin><CustomerProfilePage /></RequireLogin>} />
-
-          {/* Platform admin */}
-          <Route path="/admin" element={<RequirePlatformAdmin><AdminPage /></RequirePlatformAdmin>} />
-
-          {/* Auth */}
-          <Route path="/login" element={<LoginPage />} />
-          {/* Old links: there is one sign-up for everyone now */}
-          <Route path="/signup" element={<Navigate to="/join" replace />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/onboarding" element={<RequireLogin><OnboardingPage /></RequireLogin>} />
-
-          {/* Admin */}
-          <Route path="/provider" element={<RequireAdmin><DashboardPage /></RequireAdmin>} />
-          <Route path="/provider/catalog" element={<RequireAdmin><CatalogPage /></RequireAdmin>} />
-          <Route path="/provider/library" element={<RequireAdmin><LibraryPage /></RequireAdmin>} />
-          <Route path="/provider/staff" element={<RequireAdmin><StaffPage /></RequireAdmin>} />
-          <Route path="/provider/staff/:staffId" element={<RequireAdmin><StaffMemberPage /></RequireAdmin>} />
-          <Route path="/provider/settings" element={<RequireAdmin><SettingsPage /></RequireAdmin>} />
-          <Route path="/provider/appointments" element={<RequireAdmin><AppointmentsPage /></RequireAdmin>} />
-          <Route path="/provider/stats" element={<RequireAdmin><StatsPage /></RequireAdmin>} />
-          <Route path="/account" element={<RequireAdmin><AccountPage /></RequireAdmin>} />
-
-          {/* Staff */}
-          <Route path="/staff" element={<RequireStaff><StaffDashboardPage /></RequireStaff>} />
-          <Route path="/staff/appointments" element={<RequireStaff><AppointmentsPage /></RequireStaff>} />
-          <Route path="/staff/stats" element={<RequireStaff><StatsPage /></RequireStaff>} />
-          <Route path="/staff/password" element={<RequireStaff allowStartPassword><StaffPasswordPage /></RequireStaff>} />
-          <Route path="/staff/profile" element={<RequireStaff><StaffProfilePage /></RequireStaff>} />
-
-          <Route path="/" element={<RootRedirect />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
-      </AuthLoader>
+      <Routes>
+        {/* Always open: also while signing in, with an unconfirmed second factor or a start password */}
+        <Route path="/impressum" element={<ImprintPage />} />
+        <Route path="/datenschutz" element={<PrivacyPage />} />
+        <Route path="*" element={<AppRoutes />} />
+      </Routes>
     </BrowserRouter>
+  )
+}
+
+function AppRoutes() {
+  return (
+    <AuthLoader>
+      <Routes>
+        {/* Customer — no auth */}
+        <Route path="/check-in/:qrToken" element={<CheckInPage />} />
+        <Route path="/salon/:qrToken" element={<SalonLoadPage />} />
+        <Route path="/status/:customerToken" element={<QueueStatusPage />} />
+        <Route path="/notify/:customerToken" element={<NotificationPage />} />
+
+        <Route path="/nearby" element={<NearbyPage />} />
+        <Route path="/scan" element={<ScanPage />} />
+        <Route path="/salons" element={<RequireLogin><SalonsPage /></RequireLogin>} />
+        <Route path="/join" element={<JoinPage />} />
+        <Route path="/upgrade/:target" element={<RequireLogin><UpgradePage /></RequireLogin>} />
+        <Route path="/me" element={<RequireLogin><CustomerProfilePage /></RequireLogin>} />
+
+        {/* Platform admin */}
+        <Route path="/admin" element={<RequirePlatformAdmin><AdminPage /></RequirePlatformAdmin>} />
+
+        {/* Auth */}
+        <Route path="/login" element={<LoginPage />} />
+        {/* Old links: there is one sign-up for everyone now */}
+        <Route path="/signup" element={<Navigate to="/join" replace />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/onboarding" element={<RequireLogin><OnboardingPage /></RequireLogin>} />
+
+        {/* Admin */}
+        <Route path="/provider" element={<RequireAdmin><DashboardPage /></RequireAdmin>} />
+        <Route path="/provider/catalog" element={<RequireAdmin><CatalogPage /></RequireAdmin>} />
+        <Route path="/provider/library" element={<RequireAdmin><LibraryPage /></RequireAdmin>} />
+        <Route path="/provider/staff" element={<RequireAdmin><StaffPage /></RequireAdmin>} />
+        <Route path="/provider/staff/:staffId" element={<RequireAdmin><StaffMemberPage /></RequireAdmin>} />
+        <Route path="/provider/settings" element={<RequireAdmin><SettingsPage /></RequireAdmin>} />
+        <Route path="/provider/appointments" element={<RequireAdmin><AppointmentsPage /></RequireAdmin>} />
+        <Route path="/provider/stats" element={<RequireAdmin><StatsPage /></RequireAdmin>} />
+        <Route path="/account" element={<RequireAdmin><AccountPage /></RequireAdmin>} />
+
+        {/* Staff */}
+        <Route path="/staff" element={<RequireStaff><StaffDashboardPage /></RequireStaff>} />
+        <Route path="/staff/appointments" element={<RequireStaff><AppointmentsPage /></RequireStaff>} />
+        <Route path="/staff/stats" element={<RequireStaff><StatsPage /></RequireStaff>} />
+        <Route path="/staff/password" element={<RequireStaff allowStartPassword><StaffPasswordPage /></RequireStaff>} />
+        <Route path="/staff/profile" element={<RequireStaff><StaffProfilePage /></RequireStaff>} />
+
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </AuthLoader>
   )
 }

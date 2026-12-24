@@ -6,6 +6,7 @@ import { useLocationAllowed } from '../../hooks/useLocationAllowed.js'
 import { useNearbySalons } from '../../hooks/useNearbySalons.js'
 import { useGeoStore } from '../../store/geoStore.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { LegalLinks } from '../../components/legal/LegalLinks.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { SalonRow } from '../../components/customer/SalonRow.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -37,6 +38,7 @@ export default function NearbyPage() {
         {lat != null && !salons && <div className="flex justify-center py-8"><Spinner /></div>}
         {salons?.length === 0 && <p className="py-8 text-center text-gray-600">Gerade gibt es hier nichts anzuzeigen.</p>}
         {salons?.map(s => <SalonRow key={s.qr_token} salon={s} />)}
+        <LegalLinks className="pt-4 text-gray-600" />
       </div>
     </AppShell>
   )

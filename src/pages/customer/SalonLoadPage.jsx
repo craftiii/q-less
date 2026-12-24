@@ -6,6 +6,7 @@ import { getPublicStaff } from '../../services/staffService.js'
 import { useSalonLoad } from '../../hooks/useSalonLoad.js'
 import { peopleInQueue } from '../../utils/salonLoad.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { LegalLinks } from '../../components/legal/LegalLinks.jsx'
 import { LaneLoad } from '../../components/queue/LaneLoad.jsx'
 import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
 import { useMyCustomer } from '../../hooks/useMyCustomer.js'
@@ -53,6 +54,7 @@ export default function SalonLoadPage() {
         {load.lanes.map(lane => (
           <LaneLoad key={lane.staff_id ?? 'salon'} lane={lane} member={staff.find(m => m.id === lane.staff_id)} />
         ))}
+        <LegalLinks className="pt-4 text-gray-600" />
       </div>
       <div className="bleed sticky bottom-0 border-t border-gray-200 bg-white p-4" style={{ '--bleed': '#ffffff' }}>
         {provider.queue_open === false

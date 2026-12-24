@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { CircleUser, LogOut } from 'lucide-react'
+import { LegalLinks } from '../legal/LegalLinks.jsx'
 import { signOut } from '../../services/authService.js'
 
 const ITEM = 'flex min-h-12 w-full items-center gap-2 px-4 text-left font-semibold hover:bg-gray-50'
@@ -49,6 +50,7 @@ export function AccountMenu({ title, label, links }) {
             <button onClick={signOut} className={`${ITEM} border-t border-gray-200 text-red-700`}>
               <LogOut size={18} aria-hidden="true" />Abmelden
             </button>
+            <LegalLinks className="border-t border-gray-200 text-gray-600" />
           </div>
         </>, document.body
       )}

@@ -1,4 +1,5 @@
 import { AppShell } from './AppShell.jsx'
+import { LegalLinks } from '../legal/LegalLinks.jsx'
 import { Logo } from './Logo.jsx'
 
 /** Frame of all login and password screens */
@@ -13,6 +14,7 @@ export function AuthShell({ title, subtitle, children }) {
         </div>
         {children}
       </div>
+      <LegalLinks className="pb-4 text-brand-100" />
     </AppShell>
   )
 }

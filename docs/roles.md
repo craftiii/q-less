@@ -39,6 +39,7 @@ Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 022
 - **Ohne Code** sieht der Admin je Salon: Name, Adresse, E-Mail, Lizenz, Zahl der Mitarbeiter, Zahl der Kunden in 30 Tagen.
 - **Einladungscode:** Neue Profile und Salons nur mit Code, geprüft in `save_my_customer` und in der Regel für neue Salons. Ein Login ohne Code kann nichts anlegen. Admin-Codes gelten 30 Tage für 1 bis 500 Personen. Ein Werber hat genau einen Code, ein neuer ersetzt ihn. Gelöschte Konten geben keinen Platz und keine Coins zurück. Wer schon Profil, Salon, Teamkarte oder Adminrecht hat, braucht keinen.
 - **Mitarbeitercode:** 8 Zeichen, je Karte, einmal gültig, 24 Stunden. Nach fünf falschen Codes 15 Minuten Pause. Ein Konto gehört zu höchstens einem Salon. Chef und Angestellter können die Verbindung lösen, das Konto bleibt.
+- **Impressum und Datenschutz:** `/impressum` und `/datenschutz` gehen immer auf, auch vor dem zweiten Faktor. Angaben in `src/config/legal.js`. Neuer Dienst oder neue personenbezogene Spalte: `PrivacyPage.jsx` ergänzen.
 - **Zweiter Faktor:** Wer einen eingerichtet hat, bekommt ohne Code (aal2) keinen Zugriff auf Adminportal und Salon, auch nicht direkt über die Datenbank.
 - **Neuer Salon:** Der Chef kann alles einrichten. Bis zur Freigabe im Adminportal erscheint der Salon nicht in Suche und Nähe und nimmt keine Laufkunden an.
 - **Lizenz abgelaufen oder gesperrt:** keine neuen Laufkunden. Wer schon ansteht, wird bedient, Daten und Termine bleiben erreichbar.

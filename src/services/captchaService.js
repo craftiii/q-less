@@ -2,6 +2,7 @@
 // Supabase must have the matching secret, otherwise it rejects or ignores the token.
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+export const captchaAvailable = Boolean(SITE_KEY)
 let loading
 
 function loadScript() {

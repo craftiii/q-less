@@ -7,6 +7,7 @@ import { getPublicStaff } from '../../services/staffService.js'
 import { createEntry } from '../../services/queueService.js'
 import { getOrCreateCustomerToken } from '../../utils/qrCodeHelper.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { LegalLinks } from '../../components/legal/LegalLinks.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { SalonBanner } from '../../components/ui/SalonBanner.jsx'
 import { SelectRow } from '../../components/ui/SelectRow.jsx'
@@ -176,6 +177,7 @@ export default function CheckInPage() {
             </div>
           </>
         )}
+        <LegalLinks className="pt-4 text-gray-600" />
       </div>
 
       {readyToCheckIn && (
