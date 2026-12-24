@@ -1,24 +1,32 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useAppointments } from '../../hooks/useAppointments.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
 import { Header } from '../../components/layout/Header.jsx'
+import { MonthCalendar } from '../../components/appointments/MonthCalendar.jsx'
 import { AppointmentForm } from '../../components/appointments/AppointmentForm.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
+import { DayPicker } from '../../components/ui/DayPicker.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
-import { addDays, formatDay, formatTime, toDay } from '../../utils/dateTime.js'
+import { formatTime, toDay } from '../../utils/dateTime.js'
 
 const statusBadge = { in_service: ['green', 'Dran'], done: ['blue', 'Fertig'] }
 
 export default function AppointmentsPage() {
   const [day, setDay] = useState(toDay())
+  const [month, setMonth] = useState(day.slice(0, 7))
   const [formOpen, setFormOpen] = useState(false)
   const [toast, setToast] = useState(null)
-  const { appointments, services, staff, isAdmin, error, create, cancel, canCancel } = useAppointments(day)
+  const { appointments, counts, services, staff, isAdmin, error, create, cancel, canCancel } = useAppointments(day, month)
+
+  function openDay(next) {
+    setDay(next)
+    setMonth(next.slice(0, 7))
+  }
 
   async function handleCancel(appointment) {
     if (!window.confirm(`Termin von ${appointment.customer_name} um ${formatTime(appointment.scheduled_at)} absagen?`)) return
@@ -31,21 +39,13 @@ export default function AppointmentsPage() {
   }
 
   return (
-    <AppShell>
+    <AppShell wide={isAdmin}>
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
       <Header title="Termine" />
-      <div className="flex-1 px-4 py-5 space-y-4">
-
-        <div className="flex items-center justify-between gap-2">
-          <Button variant="ghost" aria-label="Tag zurück" onClick={() => setDay(addDays(day, -1))} className="px-3"><ChevronLeft size={26} /></Button>
-          <label className="relative text-center text-xl font-bold cursor-pointer">
-            {formatDay(day)}
-            <input type="date" aria-label="Tag wählen" value={day} onChange={e => e.target.value && setDay(e.target.value)}
-              onClick={e => e.target.showPicker?.()}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-          </label>
-          <Button variant="ghost" aria-label="Tag vor" onClick={() => setDay(addDays(day, 1))} className="px-3"><ChevronRight size={26} /></Button>
-        </div>
+      <div className={`flex-1 px-4 py-5 ${isAdmin ? 'grid content-start gap-5 md:grid-cols-2' : ''}`}>
+        {isAdmin && <div><MonthCalendar month={month} onMonth={setMonth} day={day} onDay={openDay} counts={counts} /></div>}
+        <div className="space-y-4">
+        <DayPicker day={day} onChange={openDay} />
 
         {formOpen ? (
           <AppointmentForm services={services} staff={staff} onSubmit={create} onClose={() => setFormOpen(false)} />
@@ -74,6 +74,7 @@ export default function AppointmentsPage() {
               )}
             </Card>
           ))}
+        </div>
         </div>
       </div>
       <BottomNav staff={!isAdmin} />

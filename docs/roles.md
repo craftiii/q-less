@@ -1,0 +1,37 @@
+# Q-Less: Wer darf was
+
+Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 015), nicht nur in der Oberfläche.
+
+| Ansicht | Adresse | Login |
+|---|---|---|
+| Gast | `/check-in/…`, `/status/…`, `/salon/…`, `/nearby` | keiner |
+| Nutzer | `/me` | E-Mail, freiwillig (`/join`) |
+| Angestellter | `/staff` | Benutzername vom Chef |
+| Laden | `/provider` | E-Mail des Chefs |
+| Admin | `/admin` | Eintrag in `platform_admins`, nur von Hand |
+
+| Funktion | Gast | Nutzer | Angestellter | Chef | Admin |
+|---|---|---|---|---|---|
+| Einreihen, eigene Wartemarke, Auslastung, Weg zum Salon | ja | ja | ja | ja | ja |
+| Läden in der Nähe (Standort frei, mindestens zwei im Umkreis von 10 km) | ja | ja | ja | ja | ja |
+| Eigene Besuche, Lieblingsläden | nein | ja | mit Kundenprofil | mit Kundenprofil | mit Kundenprofil |
+| Schlange des Salons sehen | nein | nein | ja | ja | mit Code |
+| Kunden aufrufen, abschließen, entfernen | nein | nein | eigene | alle | mit Code |
+| Termine eintragen und absagen | nein | nein | eigene | alle | mit Code |
+| Kalender mit allen Terminen | nein | nein | nein, nur Tagesliste | ja | mit Code |
+| Statistik und Verlauf | nein | nein | eigene | Salon und jeder Mitarbeiter | mit Code |
+| Eigenes Profil: Foto, Text, Topskills | nein | Name | ja | ja, als Karte im Team | nein |
+| Kunden aus der allgemeinen Schlange an/aus | nein | nein | wenn der Chef es erlaubt | für alle | mit Code |
+| Team, Leistungen, Banner, Standort, Öffnen/Schließen | nein | nein | nein | ja | mit Code |
+| Supportcode erzeugen, Zugriff beenden | nein | nein | nein | ja | nein |
+| Lizenz, Sperre, Notiz je Salon | nein | nein | nein | nur ansehen (ohne Notiz) | ja |
+
+## Regeln
+
+- **Chef arbeitet mit:** Im Team auf der eigenen Karte „Das bin ich“ wählen. Danach wechselt er in der Schlange zwischen „Laden“ und „Meine Kunden“.
+- **Allgemeine Schlange:** Wer den Haken nicht hat, bekommt nur Kunden, die ihn direkt wählen, auch keine über „Experte“. Hat ihn gerade niemand im Einsatz, bekommen alle diese Kunden, damit keiner liegen bleibt.
+- **Supportcode:** 8 Zeichen, einmal gültig, 30 Minuten einlösbar, danach 60 Minuten Vollzugriff auf genau diesen Salon. Der Chef sieht das und kann es jederzeit beenden. Fünf falsche Codes sperren die Eingabe für 15 Minuten.
+- **Ohne Code** sieht der Admin je Salon: Name, Adresse, E-Mail, Lizenz, Zahl der Mitarbeiter, Zahl der Kunden in 30 Tagen.
+- **Lizenz abgelaufen oder gesperrt:** keine neuen Laufkunden. Wer schon ansteht, wird bedient, Daten und Termine bleiben erreichbar.
+- **Nutzerkonto:** Der Salon sieht weder Namen noch Konto.
+- **Admin in jeder Rolle:** über den eigenen Salon und das eigene Kundenprofil, verlinkt im Adminportal. Fremde Salons nur mit Code.

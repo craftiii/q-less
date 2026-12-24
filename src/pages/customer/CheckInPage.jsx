@@ -8,6 +8,7 @@ import { createEntry } from '../../services/queueService.js'
 import { getOrCreateCustomerToken } from '../../utils/qrCodeHelper.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Button } from '../../components/ui/Button.jsx'
+import { SalonBanner } from '../../components/ui/SalonBanner.jsx'
 import { SelectRow } from '../../components/ui/SelectRow.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { StateMessage } from '../../components/ui/StateMessage.jsx'
@@ -45,6 +46,8 @@ export default function CheckInPage() {
 
   const load = useSalonLoad(provider?.id)
   const experts = staff.filter(m => m.top_service_ids.includes(selectedService))
+  // "Experte" sends the customer to somebody, so only to people who take customers from the general queue
+  const expertAvailable = experts.some(m => m.takes_pool)
   const needsStaffStep = staff.length > 0 && provider?.staff_assignment === 'customer_choice'
 
   function handleServiceSelect(serviceId) {
@@ -91,6 +94,7 @@ export default function CheckInPage() {
 
   return (
     <AppShell>
+      <SalonBanner path={provider?.banner_path} />
       <header className="bleed bg-brand-700 px-5 pt-8 pb-7 text-white" style={{ '--bleed': '#083c3f' }}>
         <p className="text-brand-100">Willkommen bei</p>
         <h1 className="text-4xl font-black leading-tight tracking-tight">{provider?.name}</h1>
@@ -134,7 +138,7 @@ export default function CheckInPage() {
               </span>
             </SelectRow>
 
-            {experts.length > 0 && (
+            {expertAvailable && (
               <SelectRow selected={selectedStaff === EXPERT} onClick={() => setSelectedStaff(EXPERT)}>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ticket-400 text-brand-900">
                   <Star size={20} aria-hidden="true" />

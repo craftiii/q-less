@@ -14,9 +14,13 @@ export async function handleStaffAccount(admin: any, callerId: string, input: an
 
   const { data: staff, error: readError } = await admin.from('staff')
     .select('id, provider_id, user_id, username')
-    .eq('id', staff_id).eq('provider_id', callerId).maybeSingle()
+    .eq('id', staff_id).maybeSingle()
   if (readError) return fail(500, 'Mitarbeiter konnte nicht geladen werden.')
-  if (!staff) return fail(403, 'Kein Zugriff auf diesen Mitarbeiter.')
+  // Chef des Salons, oder Support mit gueltigem Code
+  const { data: allowed } = staff
+    ? await admin.rpc('manages_salon', { p_user: callerId, p_provider_id: staff.provider_id })
+    : { data: false }
+  if (allowed !== true) return fail(403, 'Kein Zugriff auf diesen Mitarbeiter.')
 
   // Nur Konten, die diese Funktion selbst fuer genau diesen Mitarbeiter angelegt hat.
   // app_metadata kann der Nutzer nicht selbst aendern.

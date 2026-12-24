@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useProviderStore } from '../../store/providerStore.js'
+import { useAuthStore } from '../../store/authStore.js'
 import { useStaffMember } from '../../hooks/useStaffMember.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
@@ -13,6 +14,7 @@ import { Toast } from '../../components/ui/Toast.jsx'
 import { AccountModal } from '../../components/staff/AccountModal.jsx'
 import { ColorPicker } from '../../components/staff/ColorPicker.jsx'
 import { InviteBadge } from '../../components/staff/InviteBadge.jsx'
+import { PoolSetting } from '../../components/staff/PoolSetting.jsx'
 import { PhotoPicker } from '../../components/staff/PhotoPicker.jsx'
 import { TopSkillsPicker } from '../../components/staff/TopSkillsPicker.jsx'
 
@@ -20,7 +22,8 @@ export default function StaffMemberPage() {
   const { staffId } = useParams()
   const navigate = useNavigate()
   const { provider } = useProviderStore()
-  const { member, services, error, reload, save, savePhoto, toggleActive, toggleSuspended, remove } =
+  const support = useAuthStore(s => s.support)
+  const { member, services, error, reload, save, savePhoto, toggleActive, toggleSuspended, setPool, linkMe, remove } =
     useStaffMember(staffId, provider?.id)
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -58,7 +61,8 @@ export default function StaffMemberPage() {
     }
   }
 
-  const hasLogin = member?.invite_status === 'accepted'
+  const isOwner = Boolean(member?.user_id) && member.user_id === member.provider_id
+  const hasLogin = !isOwner && member?.invite_status === 'accepted'
 
   return (
     <AppShell>
@@ -102,6 +106,17 @@ export default function StaffMemberPage() {
               onClick={() => run(toggleActive, member.is_active ? 'Pausiert' : 'Wieder im Einsatz')}>
               {member.is_active ? 'Pausieren' : 'Wieder einsetzen'}
             </Button>
+            <div className="mt-4 space-y-3 border-t border-gray-200 pt-4">
+              <PoolSetting checked={member.takes_pool} disabled={busy} onChange={v => run(() => setPool({ takes_pool: v }), 'Gespeichert')}
+                hint={`Ohne Haken kommen nur Kunden, die ${member.name} direkt wählen.`} />
+              {!isOwner && (
+                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                  <input type="checkbox" checked={Boolean(member.can_self_manage)} disabled={busy} className="h-6 w-6 shrink-0 rounded accent-brand-500"
+                    onChange={e => { const v = e.target.checked; run(() => setPool({ can_self_manage: v }), 'Gespeichert') }} />
+                  <span>{member.name} darf das selbst umstellen</span>
+                </label>
+              )}
+            </div>
           </Card>
 
           <Card>
@@ -110,8 +125,11 @@ export default function StaffMemberPage() {
               {member.is_suspended ? <Badge color="red">Gesperrt</Badge> : <InviteBadge member={member} />}
             </div>
             {member.username && <p className="mt-1 text-sm text-gray-500 break-all">{member.username}</p>}
+            {isOwner && <p className="mt-1 text-sm text-gray-500">Diese Karte gehört zum Chef-Login. In der Schlange wechselst du zwischen „Laden“ und „Meine Kunden“.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              {!hasLogin && <Button variant="secondary" className="flex-1" onClick={() => setAccountOpen(true)}>Login einrichten</Button>}
+              {isOwner && !support && <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => run(() => linkMe(false), 'Verbindung gelöst')}>Das bin ich nicht</Button>}
+              {!isOwner && !hasLogin && !support && <Button className="flex-1" disabled={busy} onClick={() => run(() => linkMe(true), 'Mit deinem Login verbunden')}>Das bin ich</Button>}
+              {!isOwner && !hasLogin && <Button variant="secondary" className="flex-1" onClick={() => setAccountOpen(true)}>Login einrichten</Button>}
               {hasLogin && member.username && <Button variant="secondary" className="flex-1" onClick={() => setAccountOpen(true)}>Neues Passwort</Button>}
               {hasLogin && (
                 <Button variant="secondary" className="flex-1" disabled={busy}

@@ -107,6 +107,24 @@ export async function changeMyStaffPassword(password) {
   if (confirmError) throw new Error('Passwort gespeichert, aber die Bestätigung fehlt. Bitte neu anmelden.')
 }
 
+/** Own staff card of the person who is logged in, null without one */
+export async function getMyStaffProfile() {
+  const { data, error } = await supabase.rpc('get_my_staff_profile')
+  if (error) throw error
+  return data?.id ? data : null
+}
+
+/** Owner: this card is me. null = none */
+export async function setMyStaffCard(staffId) {
+  const { error } = await supabase.rpc('set_my_staff_card', { p_staff_id: staffId })
+  if (error) throw error
+}
+
+export async function setMyPool(takesPool) {
+  const { error } = await supabase.rpc('set_my_pool', { p_takes_pool: takesPool })
+  if (error) throw error
+}
+
 export async function updateMyStaffProfile({ name, bio, topServiceIds, avatarPath }) {
   const { data, error } = await supabase.rpc('update_my_staff_profile', {
     p_name: name, p_bio: bio, p_top_service_ids: topServiceIds, p_avatar_path: avatarPath,

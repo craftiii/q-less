@@ -18,3 +18,10 @@ export async function createAppointment({ providerId, serviceId, staffId, starts
   if (error) throw error
   return data
 }
+
+/** { 'YYYY-MM-DD': number of appointments }, days without appointments are missing */
+export async function getAppointmentCounts(providerId, from, to) {
+  const { data, error } = await supabase.rpc('get_appointment_counts', { p_provider_id: providerId, p_from: from, p_to: to })
+  if (error) throw error
+  return data
+}

@@ -1,23 +1,18 @@
-import { useEffect, useState } from 'react'
-import { getTodayStats } from '../../services/statsService.js'
+import { useStats } from '../../hooks/useStats.js'
+import { toDay } from '../../utils/dateTime.js'
+import { minutesLabel } from '../../utils/stats.js'
 import { StatStrip } from '../ui/StatStrip.jsx'
 
+/** Today's numbers of the salon */
 export function StatsBar({ providerId, refreshKey }) {
-  const [stats, setStats] = useState(null)
-
-  useEffect(() => {
-    if (!providerId) return
-    getTodayStats(providerId).then(setStats).catch(console.error)
-  }, [providerId, refreshKey])
-
-  if (!stats) return null
-
+  const { data } = useStats(providerId, { from: toDay(), to: toDay() }, refreshKey)
+  if (!data) return null
   return (
     <StatStrip items={[
-      { label: 'Heute', value: stats.total },
-      { label: 'Fertig', value: stats.done },
-      { label: 'Ø Warten', value: stats.avgWaitMin != null ? `${stats.avgWaitMin} Min.` : '–' },
-      { label: 'Abgesagt', value: stats.cancelled },
+      { label: 'Heute fertig', value: data.customers },
+      { label: 'Ø Warten', value: minutesLabel(data.avg_wait) },
+      { label: 'Nicht da', value: data.no_shows },
+      { label: 'Abgesagt', value: data.cancelled },
     ]} />
   )
 }

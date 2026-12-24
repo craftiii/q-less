@@ -46,7 +46,7 @@ function StaffForm({ onSave, onCancel }) {
       <label className="flex items-center gap-3 cursor-pointer">
         <input type="checkbox" checked={canSelf} onChange={e => setCanSelf(e.target.checked)}
           className="w-5 h-5 rounded accent-brand-500" />
-        <span className="text-sm text-gray-700">Darf die eigene Schlange selbst steuern</span>
+        <span className="text-sm text-gray-700">Darf selbst einstellen, ob Kunden aus der allgemeinen Schlange kommen</span>
       </label>
       <div className="flex gap-2">
         <Button type="submit" className="flex-1" disabled={saving}>
@@ -134,6 +134,7 @@ export default function StaffPage() {
                   <span className="min-w-0">
                     <span className="block text-lg font-semibold leading-snug">{member.name}</span>
                     {member.username && <span className="block truncate text-sm text-gray-500">{member.username}</span>}
+                    {!member.takes_pool && <span className="block text-sm text-gray-500">Nur eigene Kunden</span>}
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">

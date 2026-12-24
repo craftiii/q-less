@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore.js'
-import { saveMyPhoto, updateMyStaffProfile } from '../../services/staffService.js'
+import { saveMyPhoto, setMyPool, updateMyStaffProfile } from '../../services/staffService.js'
 import { getServices } from '../../services/catalogService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
@@ -9,12 +9,14 @@ import { Header } from '../../components/layout/Header.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
+import { PoolSetting } from '../../components/staff/PoolSetting.jsx'
 import { PhotoPicker } from '../../components/staff/PhotoPicker.jsx'
 import { TopSkillsPicker } from '../../components/staff/TopSkillsPicker.jsx'
 
 export default function StaffProfilePage() {
   const navigate = useNavigate()
-  const { staffProfile, setStaffProfile } = useAuthStore()
+  const { role, staffProfile, setStaffProfile } = useAuthStore()
+  const isOwner = role === 'admin'
   const [name, setName] = useState(staffProfile.name)
   const [bio, setBio] = useState(staffProfile.bio ?? '')
   const [topServiceIds, setTopServiceIds] = useState(staffProfile.top_service_ids ?? [])
@@ -40,6 +42,16 @@ export default function StaffProfilePage() {
       setToast('Fehler beim Speichern')
     }
     setSaving(false)
+  }
+
+  async function handlePool(takesPool) {
+    try {
+      await setMyPool(takesPool)
+      setStaffProfile({ ...staffProfile, takes_pool: takesPool })
+      setToast('Gespeichert')
+    } catch (e) {
+      setToast(e.message)
+    }
   }
 
   async function handlePhoto(blob) {
@@ -75,10 +87,15 @@ export default function StaffProfilePage() {
             hint="Was machst du am liebsten und am besten? Kunden sehen das bei der Auswahl." />
         </Card>
 
+        <Card>
+          <PoolSetting checked={staffProfile.takes_pool} onChange={handlePool} disabled={!isOwner && !staffProfile.can_self_manage}
+            hint={isOwner || staffProfile.can_self_manage ? 'Ohne Haken kommen nur Kunden, die dich direkt wählen.' : 'Das stellt dein Chef ein.'} />
+        </Card>
+
         <Button className="w-full" onClick={handleSave} disabled={saving || services.length === 0}>
           {saving ? 'Speichern…' : 'Profil speichern'}
         </Button>
-        <Button variant="secondary" className="w-full" onClick={() => navigate('/staff/password')}>
+        <Button variant="secondary" className="w-full" onClick={() => navigate(isOwner ? '/account' : '/staff/password')}>
           Passwort ändern
         </Button>
       </div>

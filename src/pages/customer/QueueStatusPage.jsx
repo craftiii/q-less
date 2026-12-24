@@ -9,6 +9,9 @@ import { AppShell } from '../../components/layout/AppShell.jsx'
 import { CustomerTicket } from '../../components/queue/CustomerTicket.jsx'
 import { AheadBars } from '../../components/queue/AheadBars.jsx'
 import { TravelCard } from '../../components/map/TravelCard.jsx'
+import { NearbyLink } from '../../components/customer/NearbyLink.jsx'
+import { useAuthStore } from '../../store/authStore.js'
+import { SalonBanner } from '../../components/ui/SalonBanner.jsx'
 import { StateMessage } from '../../components/ui/StateMessage.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
@@ -31,6 +34,7 @@ export default function QueueStatusPage() {
   const { customerToken } = useParams()
   const [entry, setEntry] = useState(null)
   const [gpsEnabled, setGpsEnabled] = useState(false)
+  const signedIn = useAuthStore(s => Boolean(s.user))
   const [cancelling, setCancelling] = useState(false)
   const [cancelled, setCancelled] = useState(false)
   const [alertBanner, setAlertBanner] = useState(false)
@@ -100,12 +104,17 @@ export default function QueueStatusPage() {
 
   if (entry.status === QUEUE_STATUS.DONE || entry.status === QUEUE_STATUS.CANCELLED) return (
     <AppShell tone="dark">
-      <StateMessage icon={Check} title="Alles erledigt." />
+      <StateMessage icon={Check} title="Alles erledigt.">
+        <Link to={signedIn ? '/me' : '/join'} className="py-2 font-semibold underline underline-offset-4">
+          {signedIn ? 'Mein Profil' : 'Besuche und Lieblingsläden merken'}
+        </Link>
+      </StateMessage>
     </AppShell>
   )
 
   return (
     <AppShell tone="dark">
+      <SalonBanner path={entry.salon.banner_path} />
       <div className="flex-1 flex flex-col gap-5 px-5 py-6">
         <h1 className="text-center text-xl font-bold">Deine Wartemarke</h1>
 
@@ -137,6 +146,10 @@ export default function QueueStatusPage() {
 
         <Link to={`/salon/${entry.salon.qr_token}`} className="py-2 text-center font-semibold underline underline-offset-4">
           Wie voll ist es gerade?
+        </Link>
+        <NearbyLink lat={lat} lng={lng} className="bg-white/15 text-white" />
+        <Link to={signedIn ? '/me' : '/join'} className="py-2 text-center font-semibold underline underline-offset-4">
+          {signedIn ? 'Mein Profil' : 'Besuche und Lieblingsläden merken'}
         </Link>
 
         <Button variant="onDark" className="mt-auto w-full" disabled={cancelling} onClick={handleCancel}>

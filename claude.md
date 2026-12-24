@@ -37,3 +37,6 @@ Customers check in via QR code and get GPS-based notifications when they're next
 ## Current Phase
 MVP — Scope is locked. Do not add features beyond PRD.
 When unsure between two approaches, explain both and let the PO choose.
+
+## Product Manual
+`docs/handbuch/index.html` describes the product for the PO and for salons. Update it with every visible change (text, screenshot, date, change list) and republish the page.

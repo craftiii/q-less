@@ -1,7 +1,11 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../services/supabase.js'
 import { getProvider } from '../services/providerService.js'
+import { getMyAccess } from '../services/accessService.js'
+import { getMyCustomer } from '../services/customerService.js'
+import { getMyStaffProfile } from '../services/staffService.js'
+import { SupportStrip } from '../components/support/SupportStrip.jsx'
 import { useAuthStore } from '../store/authStore.js'
 import { useProviderStore } from '../store/providerStore.js'
 import { Spinner } from '../components/ui/Spinner.jsx'
@@ -10,6 +14,10 @@ import CheckInPage from '../pages/customer/CheckInPage.jsx'
 import SalonLoadPage from '../pages/customer/SalonLoadPage.jsx'
 import QueueStatusPage from '../pages/customer/QueueStatusPage.jsx'
 import NotificationPage from '../pages/customer/NotificationPage.jsx'
+import NearbyPage from '../pages/customer/NearbyPage.jsx'
+import JoinPage from '../pages/customer/JoinPage.jsx'
+import CustomerProfilePage from '../pages/customer/CustomerProfilePage.jsx'
+import AdminPage from '../pages/admin/AdminPage.jsx'
 import DashboardPage from '../pages/provider/DashboardPage.jsx'
 import CatalogPage from '../pages/provider/CatalogPage.jsx'
 import LibraryPage from '../pages/provider/LibraryPage.jsx'
@@ -17,6 +25,7 @@ import StaffPage from '../pages/provider/StaffPage.jsx'
 import StaffMemberPage from '../pages/provider/StaffMemberPage.jsx'
 import SettingsPage from '../pages/provider/SettingsPage.jsx'
 import AppointmentsPage from '../pages/appointments/AppointmentsPage.jsx'
+import StatsPage from '../pages/stats/StatsPage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
 import SignupPage from '../pages/auth/SignupPage.jsx'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage.jsx'
@@ -28,36 +37,47 @@ import StaffProfilePage from '../pages/staff/StaffProfilePage.jsx'
 import StaffPasswordPage from '../pages/staff/StaffPasswordPage.jsx'
 import AcceptInvitePage from '../pages/staff/AcceptInvitePage.jsx'
 
+const NO_ACCESS = { platform_admin: false, support: null }
+// Pages that deal with a login that has no role yet
+const ROLE_PENDING_PATHS = ['/staff/accept-invite', '/join', '/me']
+
 function AuthLoader({ children }) {
   const navigate = useNavigate()
-  const { setUser, setRole, setStaffProfile, setLoading, loading } = useAuthStore()
+  const { setUser, setRole, setStaffProfile, setAccess, setLoading, loading } = useAuthStore()
   const { setProvider } = useProviderStore()
 
   useEffect(() => {
     async function init(session) {
       if (!session) {
         // Signed out: clear everything, the next person may use the same tablet
-        setUser(null); setRole(null); setStaffProfile(null); setProvider(null)
+        setUser(null); setRole(null); setStaffProfile(null); setAccess(NO_ACCESS); setProvider(null)
         setLoading(false)
         return
       }
 
       // Different user: hold the routes until the role is known
-      if (useAuthStore.getState().user?.id !== session.user.id) setLoading(true)
+      if (useAuthStore.getState().user?.id !== session.user.id) {
+        setRole(null)
+        // The sign-up form goes on by itself after creating the login
+        if (window.location.pathname !== '/join') setLoading(true)
+      }
       setUser(session.user)
 
-      // Check if admin (provider)
+      const access = await getMyAccess().catch(() => NO_ACCESS)
+      const staffRow = await getMyStaffProfile().catch(() => null)
+      setAccess(access)
+
+      // Owner of a salon, or platform admin who is in a salon with a support code
       try {
-        const provider = await getProvider(session.user.id)
+        const provider = await getProvider(access.support?.provider_id ?? session.user.id)
         setProvider(provider)
+        setStaffProfile(!access.support && staffRow?.provider_id === provider.id ? staffRow : null)
         setRole('admin')
         setLoading(false)
         return
-      } catch { /* not an admin */ }
+      } catch { /* not an owner */ }
 
-      // Check if staff
-      const { data: staffRow } = await supabase.rpc('get_my_staff_profile')
-      if (staffRow?.id) {
+      if (staffRow) {
         if (staffRow.is_suspended) {
           await supabase.auth.signOut()
           navigate('/login?error=suspended', { replace: true })
@@ -70,8 +90,10 @@ function AuthLoader({ children }) {
         return
       }
 
-      // Neither — send to onboarding (new provider signup), unless an invite is being accepted
-      if (window.location.pathname !== '/staff/accept-invite') navigate('/onboarding', { replace: true })
+      const role = access.platform_admin ? 'platform' : await getMyCustomer().catch(() => null) ? 'customer' : null
+      if (role) setRole(role)
+      // Nothing yet: a new salon signing up
+      if (!role && !ROLE_PENDING_PATHS.includes(window.location.pathname)) navigate('/onboarding', { replace: true })
       setLoading(false)
     }
 
@@ -97,34 +119,58 @@ function AuthLoader({ children }) {
   return children
 }
 
+/** Every page starts at the top */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
+}
+
+const HOME = { admin: '/provider', staff: '/staff', platform: '/admin', customer: '/me' }
+const homeOf = role => HOME[role] ?? '/onboarding'
+
 function RequireAdmin({ children }) {
   const { user, role, loading } = useAuthStore()
   if (loading) return null
   if (!user) return <Navigate to="/login" replace />
-  if (role === 'staff') return <Navigate to="/staff" replace />
-  return children
+  if (role !== 'admin') return <Navigate to={homeOf(role)} replace />
+  return <><SupportStrip />{children}</>
 }
 
+/** Staff members, and owners who serve customers themselves */
 function RequireStaff({ children, allowStartPassword = false }) {
   const { user, role, loading, staffProfile } = useAuthStore()
   if (loading) return null
   if (!user) return <Navigate to="/login" replace />
-  if (role === 'admin') return <Navigate to="/provider" replace />
-  if (staffProfile?.must_change_password && !allowStartPassword) return <Navigate to="/staff/password" replace />
+  if (!staffProfile) return <Navigate to={homeOf(role)} replace />
+  if (role === 'staff' && staffProfile.must_change_password && !allowStartPassword) return <Navigate to="/staff/password" replace />
   return children
+}
+
+function RequirePlatformAdmin({ children }) {
+  const { user, role, loading, isPlatformAdmin } = useAuthStore()
+  if (loading) return null
+  if (!user) return <Navigate to="/login" replace />
+  if (!isPlatformAdmin) return <Navigate to={homeOf(role)} replace />
+  return children
+}
+
+function RequireLogin({ children }) {
+  const { user, loading } = useAuthStore()
+  if (loading) return null
+  return user ? children : <Navigate to="/join" replace />
 }
 
 function RootRedirect() {
   const { user, role, loading } = useAuthStore()
   if (loading) return null
-  if (!user) return <Navigate to="/login" replace />
-  if (role === 'staff') return <Navigate to="/staff" replace />
-  return <Navigate to="/provider" replace />
+  return <Navigate to={user ? homeOf(role) : '/login'} replace />
 }
 
 export default function AppRouter() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthLoader>
         <Routes>
           {/* Customer — no auth */}
@@ -132,6 +178,13 @@ export default function AppRouter() {
           <Route path="/salon/:qrToken" element={<SalonLoadPage />} />
           <Route path="/status/:customerToken" element={<QueueStatusPage />} />
           <Route path="/notify/:customerToken" element={<NotificationPage />} />
+
+          <Route path="/nearby" element={<NearbyPage />} />
+          <Route path="/join" element={<JoinPage />} />
+          <Route path="/me" element={<RequireLogin><CustomerProfilePage /></RequireLogin>} />
+
+          {/* Platform admin */}
+          <Route path="/admin" element={<RequirePlatformAdmin><AdminPage /></RequirePlatformAdmin>} />
 
           {/* Auth */}
           <Route path="/login" element={<LoginPage />} />
@@ -149,11 +202,13 @@ export default function AppRouter() {
           <Route path="/provider/staff/:staffId" element={<RequireAdmin><StaffMemberPage /></RequireAdmin>} />
           <Route path="/provider/settings" element={<RequireAdmin><SettingsPage /></RequireAdmin>} />
           <Route path="/provider/appointments" element={<RequireAdmin><AppointmentsPage /></RequireAdmin>} />
+          <Route path="/provider/stats" element={<RequireAdmin><StatsPage /></RequireAdmin>} />
           <Route path="/account" element={<RequireAdmin><AccountPage /></RequireAdmin>} />
 
           {/* Staff */}
           <Route path="/staff" element={<RequireStaff><StaffDashboardPage /></RequireStaff>} />
           <Route path="/staff/appointments" element={<RequireStaff><AppointmentsPage /></RequireStaff>} />
+          <Route path="/staff/stats" element={<RequireStaff><StatsPage /></RequireStaff>} />
           <Route path="/staff/password" element={<RequireStaff allowStartPassword><StaffPasswordPage /></RequireStaff>} />
           <Route path="/staff/profile" element={<RequireStaff><StaffProfilePage /></RequireStaff>} />
 

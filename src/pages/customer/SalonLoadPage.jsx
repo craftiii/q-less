@@ -7,6 +7,9 @@ import { useSalonLoad } from '../../hooks/useSalonLoad.js'
 import { peopleInQueue } from '../../utils/salonLoad.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { LaneLoad } from '../../components/queue/LaneLoad.jsx'
+import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
+import { useMyCustomer } from '../../hooks/useMyCustomer.js'
+import { SalonBanner } from '../../components/ui/SalonBanner.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { StateMessage } from '../../components/ui/StateMessage.jsx'
 
@@ -17,6 +20,7 @@ export default function SalonLoadPage() {
   const [staff, setStaff] = useState([])
   const [error, setError] = useState(null)
   const load = useSalonLoad(provider?.id)
+  const { customer, setFavorite } = useMyCustomer()
 
   useEffect(() => {
     getProviderByQrToken(qrToken)
@@ -33,8 +37,12 @@ export default function SalonLoadPage() {
 
   return (
     <AppShell>
+      <SalonBanner path={provider.banner_path} />
       <header className="bleed bg-brand-700 px-5 pt-8 pb-7 text-white" style={{ '--bleed': '#083c3f' }}>
-        <h1 className="text-xl font-bold">{provider.name}</h1>
+        <div className="flex min-h-12 items-center justify-between gap-3">
+          <h1 className="text-xl font-bold">{provider.name}</h1>
+          {customer && <FavoriteButton on={customer.favorites.some(f => f.qr_token === qrToken)} onChange={on => setFavorite(qrToken, on).catch(console.error)} className="-mr-2 text-ticket-400 hover:bg-white/15" />}
+        </div>
         <p className="mt-2 flex items-end gap-3">
           <span className="text-7xl font-black leading-[0.85] tracking-tighter tabular-nums">{peopleInQueue(load)}</span>
           <span className="font-semibold leading-tight">{peopleInQueue(load) === 1 ? 'Person' : 'Personen'}<br />gerade in der Schlange</span>

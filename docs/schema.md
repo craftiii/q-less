@@ -55,6 +55,8 @@ CREATE TABLE queue_entries (
   staff_id        UUID REFERENCES staff(id) ON DELETE SET NULL,  -- NULL = "Egal"
   completed_at    TIMESTAMPTZ,
   scheduled_at    TIMESTAMPTZ,           -- set = appointment, NULL = walk-in
+  cancelled_at    TIMESTAMPTZ,
+  cancelled_by    TEXT,                  -- 'customer' | 'salon'. Walk-in removed by the salon = no-show
   customer_name   TEXT                   -- appointments only, never visible to other customers
 );
 ```
@@ -74,7 +76,7 @@ CREATE TABLE catalog_templates (
 
 ## DB Functions (Server-Side Only)
 
-Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick_next_entry` in `011_arrival_order.sql`, everything about profiles, experts and load (incl. `plan_queue`, `advance_queue`, `check_in_customer`, `get_customer_entry`) in `012_profiles_experts_load.sql`.
+Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick_next_entry` in `011_arrival_order.sql`, everything about profiles, experts and load (incl. `plan_queue`, `advance_queue`, `check_in_customer`, `get_customer_entry`) in `012_profiles_experts_load.sql`. The latest version of a function is always in the highest migration that defines it: access checks, licences, support in `014_admin_support_nearby.sql`, general queue per staff, calendar, customer accounts in `015_pool_calendar_customers.sql`. Who may do what: `docs/roles.md`.
 
 | Function | Who | What |
 |---|---|---|
@@ -86,6 +88,14 @@ Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick
 | `get_queue_board`, `get_appointments` | owner, staff | Today's queue / appointments of one day |
 | `check_in_customer`, `get_customer_entry` | anyone with QR / token | Join the queue / own ticket with place, wait_min, bars of the customers ahead (never what is done) |
 | `get_salon_load` | anyone with QR | Queue per staff member as numbers and times, no customer data |
+| `get_stats`, `get_history` | owner, staff only for themselves | Numbers of a period / finished entries of one day (`013_stats_history.sql`) |
+| `can_manage_salon`, `my_support_salon` | internal, RLS | Owner of the salon, or platform admin with a running support access. Use this instead of comparing with `auth.uid()` |
+| `create_support_code`, `get_support_status`, `end_support_access`, `set_my_staff_card` | owner | Support access, link the own staff card |
+| `admin_list_salons`, `admin_update_license`, `redeem_support_code` | platform admin | Admin portal |
+| `get_salons_nearby` | anyone | Salons within 10 km, empty below two |
+| `set_my_pool` | staff if allowed | Take customers from the general queue or not |
+| `get_appointment_counts` | owner, staff | Appointments per day for the calendar |
+| `get_my_customer`, `save_my_customer`, `set_my_favorite`, `delete_my_customer` | any login, own data | Customer profile |
 | `update_my_staff_profile` | staff | Own name, bio, photo, top skills |
 
 ---
@@ -144,6 +154,11 @@ Calculated only on the server (`plan_queue`), tested in `tests/queue-plan.test.j
 
 6. "Egal wer": if several staff members are free at the same moment, the one with this service as top skill gets the customer. Nobody waits longer for it.
 7. "Experte": the customer queues with the expert who gets to them first.
+
+8. `staff.takes_pool = false`: no customers from "Egal wer" or "Experte", unless nobody on duty takes them.
+
+Tables without direct access, functions only: `platform_admins`, `provider_notes`, `support_codes`, `support_sessions`, `support_failures`, `customers`, `customer_favorites`, `customer_visits`.
+Banner: storage bucket `banners`, path `<provider_id>/<file>.jpg` in `providers.banner_path`.
 
 Top skills = `staff.top_service_ids`, at most 3 services of the salon. Photos: storage bucket `avatars`, path `<provider_id>/<staff_id>/<file>.jpg` in `staff.avatar_path`.
 Salon position = `providers.lat/lng`.

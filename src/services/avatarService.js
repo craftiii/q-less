@@ -1,27 +1,8 @@
-import { supabase } from './supabase.js'
+import { publicUrl, replaceImage } from './imageStore.js'
 
-const BUCKET = 'avatars'
+export const avatarUrl = path => publicUrl('avatars', path)
 
-export function avatarUrl(path) {
-  return path ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null
-}
-
-/**
- * Replaces the photo of a staff member, blob = null removes it.
- * persist(path) stores the new path; the old file is deleted only after that worked.
- */
-export async function saveAvatar(member, blob, persist) {
-  let path = null
-  if (blob) {
-    path = `${member.provider_id}/${member.id}/${crypto.randomUUID()}.jpg`
-    const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' })
-    if (error) throw new Error('Das Foto konnte nicht hochgeladen werden.')
-  }
-  try {
-    await persist(path)
-  } catch (e) {
-    if (path) await supabase.storage.from(BUCKET).remove([path])
-    throw e
-  }
-  if (member.avatar_path) await supabase.storage.from(BUCKET).remove([member.avatar_path])
-}
+/** Replaces the photo of a staff member, blob = null removes it */
+export const saveAvatar = (member, blob, persist) => replaceImage({
+  bucket: 'avatars', folder: `${member.provider_id}/${member.id}`, oldPath: member.avatar_path, blob, persist,
+})

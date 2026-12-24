@@ -224,5 +224,11 @@ VITE\_SUPABASE\_URL=
 
 VITE\_SUPABASE\_ANON\_KEY=
 
+## Views and Roles
 
+Guest, customer (`/me`), staff (`/staff`), salon (`/provider`), platform admin (`/admin`). Who may do what: `docs/roles.md`.
+The role is decided in `AppRouter.jsx` (AuthLoader): running support access, own salon, staff, platform admin, customer.
 
+## Product Manual
+
+`docs/handbuch/` (German, page plus screenshots). Every visible change updates the text, the affected screenshot, the date and the change list there, then the published page is updated too.

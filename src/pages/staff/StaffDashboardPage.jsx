@@ -3,8 +3,11 @@ import { Coffee, LogOut } from 'lucide-react'
 import { supabase } from '../../services/supabase.js'
 import { useAuthStore } from '../../store/authStore.js'
 import { advanceQueue, callEntry, getQueueBoard, removeFromQueue } from '../../services/queueService.js'
-import { getStaffStats } from '../../services/statsService.js'
+import { useStats } from '../../hooks/useStats.js'
+import { toDay } from '../../utils/dateTime.js'
+import { minutesLabel, weekStart } from '../../utils/stats.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
+import { ViewSwitch } from '../../components/layout/ViewSwitch.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { Card } from '../../components/ui/Card.jsx'
@@ -24,13 +27,16 @@ export default function StaffDashboardPage() {
   const { staffProfile } = useAuthStore()
 
   const [entries, setEntries]   = useState([])
-  const [stats, setStats]       = useState(null)
+  const [finished, setFinished] = useState(0) // counts up to refresh the numbers
   const [loading, setLoading]   = useState(true)
   const [filter, setFilter]     = useState(FILTER_MINE)
   const [toast, setToast]       = useState(null)
 
   const providerId = staffProfile?.provider_id
   const staffId    = staffProfile?.id
+
+  const today = useStats(providerId, { from: toDay(), to: toDay(), staffId }, finished).data
+  const week  = useStats(providerId, { from: weekStart(), to: toDay(), staffId }, finished).data
 
   async function loadQueue() {
     if (!providerId) return
@@ -45,7 +51,6 @@ export default function StaffDashboardPage() {
 
   useEffect(() => {
     loadQueue()
-    getStaffStats(staffId).then(setStats).catch(() => {})
 
     const channel = supabase
       .channel(`staff-full-queue:${providerId}`)
@@ -82,6 +87,7 @@ export default function StaffDashboardPage() {
     try {
       const called = await advanceQueue(providerId, staffId)
       await loadQueue()
+      setFinished(n => n + 1)
       setToast({ message: called ? 'Nächster Kunde wird gerufen' : 'Fertig. Gerade ist niemand dran.' })
     } catch {
       setToast({ message: 'Fehler beim Weiterschalten', type: 'error' })
@@ -120,14 +126,15 @@ export default function StaffDashboardPage() {
         }
       />
 
-      {stats && (
+      {today && week && (
         <StatStrip items={[
-          { label: 'Heute', value: stats.todayDone },
-          { label: 'Diese Woche', value: stats.weekDone },
-          { label: 'Ø Warten', value: stats.avgWaitMin != null ? `${stats.avgWaitMin} Min.` : '–' },
+          { label: 'Heute', value: today.customers },
+          { label: 'Diese Woche', value: week.customers },
+          { label: 'Ø Warten', value: minutesLabel(today.avg_wait) },
         ]} />
       )}
 
+      <ViewSwitch />
       <div className="px-4 py-5 space-y-4">
 
         {/* Filter chips */}

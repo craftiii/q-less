@@ -5,7 +5,7 @@ export function StatStrip({ items }) {
       {items.map(({ label, value }) => (
         <div key={label} className="flex flex-1 flex-col-reverse min-w-0">
           <dt className="text-xs text-brand-100">{label}</dt>
-          <dd className="text-2xl font-extrabold leading-tight tabular-nums whitespace-nowrap">{value}</dd>
+          <dd className="text-xl sm:text-2xl font-extrabold leading-tight tabular-nums whitespace-nowrap">{value}</dd>
         </div>
       ))}
     </dl>

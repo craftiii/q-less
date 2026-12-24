@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Q-Less Produkthandbuch</title>
+<meta name="claude:search" content="Produkthandbuch für Q-Less, die digitale Wartemarke für Friseursalons. Zeigt mit Screenshots, was Gast, Nutzer, Angestellter, Laden und Admin in der App tun können, wie Reihenfolge und Wartezeit entstehen und wer was darf. In Petrol und Gelb gehalten, zum Nachschlagen und Vorführen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062b2d);--ink:light-dark(#0b2b2d,#eef5f4);--soft:light-dark(#e8f0ef,#0b3c3f);--line:light-dark(#c9d6d4,#22585b);--mute:light-dark(#4b5f5d,#b4cbc9);--link:light-dark(#0d5c5f,#ffd43b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:clamp(36px,6vw,52px);font-weight:900;line-height:1.05}
+h2{font-size:clamp(28px,4vw,38px);font-weight:900;line-height:1.1}h3{font-size:19px;font-weight:800;line-height:1.3}
+a{color:var(--link)}:focus-visible{outline:3px solid #ffd43b;outline-offset:3px}
+img{display:block;width:100%;height:auto;border-radius:22px;border:6px solid #052325;background:#052325}
+.hero{background:#083c3f;color:#fff}.hero>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero p{margin-top:18px;font-size:19px;max-width:34em;color:#dceae9}.hero small{display:block;margin-top:18px;font-size:14px;color:#b4cfcd}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.phones img{border-width:4px;border-radius:16px}.phones img:nth-child(2){margin-top:36px}.phones img:nth-child(3){margin-top:72px}
+nav{position:sticky;top:0;z-index:2;background:#ffd43b;padding:0 max(5vw,16px)}nav div{display:flex;gap:4px;overflow-x:auto;max-width:1160px;margin:auto}
+nav a{flex:none;color:#052325;font-weight:600;text-decoration:none;padding:12px 12px;min-height:48px}nav a:hover{text-decoration:underline}
+.band>.lead{margin-top:10px;color:var(--mute)}
+.steps{list-style:none;padding:0;margin-top:28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.steps li{background:#ffd43b;color:#052325;border-radius:16px;padding:20px}.steps b{display:block;font-size:20px;line-height:1.2;margin-bottom:6px}
+.role{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+dl{margin:0;display:grid;gap:20px}dt{font-weight:800;font-size:19px}dd{margin:2px 0 0}
+.alt{background:var(--soft)}
+.rules{margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px}
+table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-weight:800}tbody th{font-weight:600}
+.cols{margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px}.cols ul{padding-left:20px;margin-top:8px}.cols li{margin-bottom:6px}
+.log{padding:0;list-style:none;margin-top:24px}.log li{display:grid;grid-template-columns:8em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.log b{font-weight:800}
+@media(max-width:820px){.hero>div,.role{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.steps,.rules,.cols,.log li{grid-template-columns:minmax(0,1fr)}.log li{gap:2px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;padding:3px 0}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr)}.stack td::before{content:attr(data-l);color:var(--mute)}}
+@media print{nav{display:none}.band{padding-block:24px}figure,.steps li,dl>div{break-inside:avoid}}
+</style></head><body>
+<header class="band hero"><div><div><h1>Warten, wo du willst</h1>
+<p>Q-Less ersetzt das volle Wartezimmer durch eine digitale Wartemarke. Der Kunde scannt den QR-Code am Laden, sieht seinen Platz und die Wartezeit und kommt, wenn er dran ist. Der Salon behält Laufkundschaft und Termine in einer Schlange.</p>
+<small>Produkthandbuch, Stand 24. Dezember 2026. Die Bilder zeigen einen Beispielsalon mit erfundenen Daten.</small></div>
+<div class="phones"><img src="bilder/einreihen.jpg" alt="Mitarbeiter wählen beim Einreihen"><img src="bilder/wartemarke.jpg" alt="Wartemarke mit Platz 3 und 60 Minuten"><img src="bilder/schlange.jpg" alt="Warteschlange aus Sicht des Ladens"></div></div></header>
+<nav aria-label="Inhalt"><div><a href="#ablauf">Ablauf</a><a href="#gast">Gast</a><a href="#nutzer">Nutzer</a><a href="#angestellter">Angestellter</a><a href="#laden">Laden</a><a href="#admin">Admin</a><a href="#regeln">Regeln</a><a href="#rechte">Rechte</a><a href="#stand">Stand</a></div></nav>
+<main>
+<section class="band" id="ablauf"><h2>So läuft ein Besuch</h2>
+<ol class="steps"><li><b>Scannen</b>QR-Code am Laden öffnen. Keine App, kein Konto.</li><li><b>Einreihen</b>Leistung wählen, dann Mitarbeiter, „Egal wer“ oder „Experte“.</li><li><b>Weggehen</b>Die Wartemarke zeigt Platz, Wartezeit und wann es Zeit ist loszugehen.</li><li><b>Drankommen</b>Der Mitarbeiter ruft auf und tippt danach auf „Fertig, Nächster“.</li></ol></section>
+
+<section class="band alt" id="gast"><h2>Gast: einreihen ohne Konto</h2><p class="lead">Für alle, die Q-Less nicht kennen und einfach nur drankommen wollen.</p>
+<div class="role"><div class="shots"><figure><img loading="lazy" src="bilder/wartemarke.jpg" alt="Wartemarke"><figcaption>Die Wartemarke</figcaption></figure><figure><img loading="lazy" src="bilder/auslastung.jpg" alt="Auslastung je Mitarbeiter"><figcaption>Wie voll ist es gerade?</figcaption></figure></div>
+<dl><div><dt>Mitarbeiter wählen</dt><dd>Jeder hat eine Karte mit Bild, Topskills und Wartezeit. „Egal wer“ nimmt den, der zuerst frei ist. „Experte“ nimmt jemanden, der diese Leistung als Topskill hat.</dd></div>
+<div><dt>Wartemarke</dt><dd>Zeigt Platz, Wartezeit und Fortschrittsbalken der Leute davor. Was die anderen machen lassen, sieht niemand.</dd></div>
+<div><dt>Weg zum Salon</dt><dd>Wer seinen Standort freigibt, sieht die Wegzeit zu Fuß oder mit dem Auto und wann er losgehen sollte. Ohne Standort geht es auch, dann zählt nur die Uhr.</dd></div>
+<div><dt>Hinweis, wenn es so weit ist</dt><dd>Rund 5 Minuten vorher. Die Seite muss dafür im Handy offen bleiben.</dd></div>
+<div><dt>Ausreihen</dt><dd>Mit einem Tipp, wenn etwas dazwischenkommt.</dd></div></dl></div></section>
+
+<section class="band" id="nutzer"><h2>Nutzer: ein Konto für Stammkunden</h2><p class="lead">Freiwillig, mit Name, E-Mail und Passwort. Der Salon sieht weder Namen noch Konto.</p>
+<div class="role"><dl><div><dt>Lieblingsläden</dt><dd>Herz antippen und auf einen Blick sehen, wie voll es dort gerade ist.</dd></div>
+<div><dt>Besuche</dt><dd>Was, wo, bei wem und wann. „Wieder hin“ führt direkt zum Einreihen. Besuche, die vorher als Gast auf demselben Handy liefen, kommen mit.</dd></div>
+<div><dt>Läden in der Nähe</dt><dd>Der Knopf erscheint nur, wenn der Standort freigegeben ist und mindestens zwei Läden im Umkreis von 10 km liegen. Das gilt auch für Gäste.</dd></div>
+<div><dt>Profil löschen</dt><dd>Entfernt Profil, Favoriten und Verlauf sofort.</dd></div></dl>
+<div class="shots"><figure><img loading="lazy" src="bilder/profil.jpg" alt="Kundenprofil"><figcaption>Das eigene Profil</figcaption></figure><figure><img loading="lazy" src="bilder/naehe.jpg" alt="Läden in der Nähe"><figcaption>Läden in der Nähe</figcaption></figure></div></div></section>
+
+<section class="band alt" id="angestellter"><h2>Angestellter: die eigenen Kunden im Griff</h2><p class="lead">Login mit Benutzername und Startpasswort vom Chef. Beim ersten Mal wird ein eigenes Passwort gesetzt.</p>
+<div class="role"><div class="shots"><figure><img loading="lazy" src="bilder/angestellter.jpg" alt="Schlange eines Angestellten"><figcaption>Gerade dran und wer folgt</figcaption></figure><figure><img loading="lazy" src="bilder/mitarbeiterprofil.jpg" alt="Profil eines Angestellten"><figcaption>Profil und Topskills</figcaption></figure></div>
+<dl><div><dt>Aufrufen und abschließen</dt><dd>„Fertig, Nächster“ beendet den aktuellen Kunden und ruft den nächsten. Kommt jemand nicht, reicht „Nicht erschienen“.</dd></div>
+<div><dt>Termine</dt><dd>Eigene Termine eintragen und absagen, Tag für Tag.</dd></div>
+<div><dt>Meine Zahlen</dt><dd>Kunden, Zeit am Kunden, Wartezeit und Verlauf. Nur die eigenen Werte.</dd></div>
+<div><dt>Profil</dt><dd>Foto, kurzer Text und bis zu drei Topskills, die Kunden bei der Auswahl sehen.</dd></div>
+<div><dt>Allgemeine Schlange</dt><dd>Wenn der Chef es erlaubt, entscheidet der Angestellte selbst, ob er auch Kunden bekommt, die ihn nicht direkt gewählt haben.</dd></div></dl></div></section>
+
+<section class="band" id="laden"><h2>Laden: alles auf einem Bildschirm</h2><p class="lead">Für den Chef, am Handy oder am Tablet auf dem Tresen.</p>
+<div class="role"><dl><div><dt>Schlange</dt><dd>Alle Mitarbeiter mit ihren Kunden, dazu die Tageszahlen. Der Salon öffnet und schließt die Schlange oben rechts.</dd></div>
+<div><dt>Chef arbeitet mit</dt><dd>Einmal im Team auf der eigenen Karte „Das bin ich“ wählen. Danach wechselt der Chef oben zwischen „Laden“ und „Meine Kunden“.</dd></div>
+<div><dt>Kalender</dt><dd>Der Monat zeigt, wie viele Termine jeder Tag hat. Ein Tipp öffnet den Tag.</dd></div>
+<div><dt>Statistik und Verlauf</dt><dd>Für den ganzen Salon oder einen Mitarbeiter: Kunden, Stoßzeiten, Wartezeit, Nichterschienene.</dd></div></dl>
+<div class="shots"><figure><img loading="lazy" src="bilder/schlange.jpg" alt="Warteschlange des Ladens"><figcaption>Umschalten zwischen Laden und eigenen Kunden</figcaption></figure><figure><img loading="lazy" src="bilder/kalender.jpg" alt="Monatskalender mit Terminen"><figcaption>Kalender mit allen Terminen</figcaption></figure></div></div>
+<div class="role"><div class="shots"><figure><img loading="lazy" src="bilder/statistik.jpg" alt="Statistik"><figcaption>Statistik</figcaption></figure><figure><img loading="lazy" src="bilder/team.jpg" alt="Einstellungen eines Mitarbeiters"><figcaption>Einstellungen je Mitarbeiter</figcaption></figure></div>
+<dl><div><dt>Team</dt><dd>Mitarbeiter anlegen, Login einrichten, pausieren. Pro Person festlegen, ob sie Kunden aus der allgemeinen Schlange bekommt und ob sie das selbst umstellen darf.</dd></div>
+<div><dt>Leistungen</dt><dd>Name, Dauer und Puffer. Daraus rechnet Q-Less die Wartezeit.</dd></div>
+<div><dt>Banner</dt><dd>Ein eigenes Bild, das Kunden oben beim Einreihen und auf der Wartemarke sehen.</dd></div>
+<div><dt>QR-Code und Standort</dt><dd>QR-Code als Bild speichern und aushängen. Der Standort wird für Wegzeit und „Läden in der Nähe“ gebraucht.</dd></div>
+<div><dt>Hilfe vom Support</dt><dd>Nur mit einem Code, den der Laden selbst erzeugt. Der Chef sieht den Zugriff und kann ihn jederzeit beenden.</dd></div></dl></div>
+<div class="role"><div class="shots"><figure><img loading="lazy" src="bilder/banner.jpg" alt="Banner hochladen"><figcaption>Banner hochladen</figcaption></figure><figure><img loading="lazy" src="bilder/supportcode.jpg" alt="Supportcode"><figcaption>Supportcode erzeugen</figcaption></figure></div>
+<div><h3>So richtet ein neuer Salon Q-Less ein</h3><ol><li>Salon anmelden, Name und Adresse eintragen</li><li>Leistungen mit Dauer anlegen</li><li>Team anlegen, Logins vergeben, eigene Karte mit „Das bin ich“ verbinden</li><li>Standort speichern, auf Wunsch ein Banner hochladen</li><li>QR-Code speichern, ausdrucken, am Eingang aufhängen</li><li>Schlange öffnen</li></ol></div></div></section>
+
+<section class="band alt" id="admin"><h2>Admin: Lizenzen ja, Salondaten nur mit Code</h2><p class="lead">Das Adminportal ist für den Betreiber von Q-Less.</p>
+<div class="role"><div class="shots"><figure><img loading="lazy" src="bilder/admin.jpg" alt="Adminportal"><figcaption>Adminportal</figcaption></figure><figure><img loading="lazy" src="bilder/lizenz.jpg" alt="Lizenz bearbeiten"><figcaption>Lizenz eines Salons</figcaption></figure></div>
+<dl><div><dt>Salons und Lizenzen</dt><dd>Paket, Ablaufdatum, Sperre und eine interne Notiz. Dazu Kontaktdaten sowie die Zahl der Mitarbeiter und der Kunden in 30 Tagen, mehr nicht.</dd></div>
+<div><dt>Einem Salon helfen</dt><dd>Der Code gilt einmal und 30 Minuten lang. Danach hat der Admin 60 Minuten vollen Zugriff auf diesen einen Salon, mit einem gelben Streifen auf jeder Seite.</dd></div>
+<div><dt>Falsche Codes</dt><dd>Nach fünf falschen Codes in 15 Minuten ist die Eingabe gesperrt.</dd></div>
+<div><dt>Mit anderen Augen</dt><dd>Über den eigenen Salon kann der Admin jede Ansicht selbst ausprobieren.</dd></div></dl></div></section>
+
+<section class="band" id="regeln"><h2>So entstehen Reihenfolge und Wartezeit</h2>
+<dl class="rules"><div><dt>Wer zuerst kommt</dt><dd>Bei Laufkundschaft zählt nur die Ankunft, egal ob jemand einen Mitarbeiter gewählt hat oder nicht.</dd></div>
+<div><dt>Termine haben Vorrang</dt><dd>Ein fälliger Termin geht vor. Davor wird nur aufgerufen, wer noch in die Lücke passt.</dd></div>
+<div><dt>Expertenvorteil bei Gleichstand</dt><dd>Sind bei „Egal wer“ mehrere gleichzeitig frei, bekommt derjenige den Kunden, der die Leistung als Topskill hat.</dd></div>
+<div><dt>Nur eigene Kunden</dt><dd>Wer nicht an der allgemeinen Schlange teilnimmt, bekommt nur Kunden, die ihn wählen. Nimmt gerade niemand teil, verteilt Q-Less auf alle, damit keiner liegen bleibt.</dd></div>
+<div><dt>Jemand macht Pause</dt><dd>Seine wartenden Kunden gehen an die anderen. Seine Termine teilt der Chef neu zu.</dd></div>
+<div><dt>Lizenz abgelaufen</dt><dd>Keine neuen Laufkunden. Wer schon ansteht, wird bedient, Daten und Termine bleiben erreichbar.</dd></div></dl></section>
+
+<section class="band alt" id="rechte"><h2>Wer darf was</h2>
+<table class="stack"><thead><tr><th>Funktion</th><th>Gast</th><th>Nutzer</th><th>Angestellter</th><th>Chef</th><th>Admin</th></tr></thead><tbody id="rows"></tbody></table></section>
+
+<section class="band" id="stand"><h2>Was es gibt und was noch kommt</h2>
+<div class="cols"><div><h3>Neu online seit 24. Dezember 2026</h3><ul><li>Statistik und Verlauf</li><li>Kalender, Banner, Umschalten für den Chef</li><li>Zuteilung je Mitarbeiter</li><li>Nutzerkonto und Läden in der Nähe</li><li>Adminportal, Lizenzen, Supportcode</li></ul></div>
+<div><h3>Geplant</h3><ul><li>Karte mit Route auf der Wartemarke</li><li>Hinweis aufs Handy, auch wenn die Seite zu ist, später WhatsApp</li><li>Eigene Ansicht für das Tablet am Tresen</li><li>Bewertungen</li></ul></div></div>
+<h3 style="margin-top:36px">Änderungen an diesem Handbuch</h3><ul class="log"><li><b>24.12.2026</b><span>Erste Fassung mit allen fünf Ansichten</span></li></ul></section>
+</main>
+<script>{
+const H=['Gast','Nutzer','Angestellter','Chef','Admin'],R=`Einreihen, Wartemarke, Auslastung|ja|ja|ja|ja|ja
+Eigene Besuche, Lieblingsläden|nein|ja|mit Kundenprofil|mit Kundenprofil|mit Kundenprofil
+Kunden aufrufen und abschließen|nein|nein|eigene|alle|mit Code
+Termine eintragen und absagen|nein|nein|eigene|alle|mit Code
+Statistik und Verlauf|nein|nein|eigene|ganzer Salon|mit Code
+Allgemeine Schlange an oder aus|nein|nein|wenn erlaubt|für alle|mit Code
+Team, Leistungen, Banner, Öffnen|nein|nein|nein|ja|mit Code
+Supportcode erzeugen|nein|nein|nein|ja|nein
+Lizenz und Sperre|nein|nein|nein|ansehen|ja`
+document.getElementById('rows').innerHTML=R.split('\n').map(r=>{const[f,...c]=r.split('|');return`<tr><th scope="row">${f}</th>${c.map((v,i)=>`<td data-l="${H[i]}">${v}</td>`).join('')}</tr>`}).join('')
+}</script></body></html>

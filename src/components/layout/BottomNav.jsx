@@ -1,17 +1,18 @@
 import { Link, useLocation } from 'react-router-dom'
-import { CalendarDays, Scissors, Store, Ticket, User, UsersRound } from 'lucide-react'
+import { CalendarDays, ChartColumn, Scissors, Store, Ticket, User, UsersRound } from 'lucide-react'
 
 const ownerTabs = [
   { to: '/provider',              label: 'Schlange',   icon: Ticket },
   { to: '/provider/appointments', label: 'Termine',    icon: CalendarDays },
   { to: '/provider/catalog',      label: 'Leistungen', icon: Scissors, also: '/provider/library' },
   { to: '/provider/staff',        label: 'Team',       icon: UsersRound, sub: '/provider/staff/' },
-  { to: '/provider/settings',     label: 'Salon',      icon: Store, also: '/account' },
+  { to: '/provider/settings',     label: 'Salon',      icon: Store, also: '/account', sub: '/provider/stats' },
 ]
 
 const staffTabs = [
   { to: '/staff',              label: 'Schlange', icon: Ticket },
   { to: '/staff/appointments', label: 'Termine',  icon: CalendarDays },
+  { to: '/staff/stats',        label: 'Zahlen',   icon: ChartColumn },
   { to: '/staff/profile',      label: 'Profil',   icon: User },
 ]
 

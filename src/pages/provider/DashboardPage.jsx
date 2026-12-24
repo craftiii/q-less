@@ -15,6 +15,8 @@ import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { Toast } from '../../components/ui/Toast.jsx'
+import { ViewSwitch } from '../../components/layout/ViewSwitch.jsx'
+import { LicenseNotice } from '../../components/provider/LicenseNotice.jsx'
 import { StatsBar } from '../../components/provider/StatsBar.jsx'
 import { QUEUE_STATUS } from '../../config/constants.js'
 import { CurrentTicket } from '../../components/queue/CurrentTicket.jsx'
@@ -199,7 +201,9 @@ export default function DashboardPage() {
         </button>
       } />
 
-      <StatsBar providerId={provider?.id} refreshKey={entries.length} />
+      <StatsBar providerId={provider?.id} refreshKey={entries.map(e => e.id).join()} />
+      <ViewSwitch />
+      <LicenseNotice provider={provider} />
       <div className="flex-1 px-4 py-5 space-y-6">
         {staff.length > 0 ? (
           <>

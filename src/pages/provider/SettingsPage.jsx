@@ -1,19 +1,26 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
-import { ChevronRight, MapPin, User, Users } from 'lucide-react'
+import { ChevronRight, MapPin, ShieldCheck, User, Users } from 'lucide-react'
 import { useProviderStore } from '../../store/providerStore.js'
-import { updateProvider } from '../../services/providerService.js'
+import { useAuthStore } from '../../store/authStore.js'
+import { saveBanner, updateProvider } from '../../services/providerService.js'
+import { PLAN_LABELS, licenseState } from '../../utils/license.js'
 import { useSalonLocation } from '../../hooks/useSalonLocation.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
+import { BannerCard } from '../../components/provider/BannerCard.jsx'
+import { LicenseNotice } from '../../components/provider/LicenseNotice.jsx'
+import { SupportCard } from '../../components/support/SupportCard.jsx'
+import { TodayCard } from '../../components/provider/TodayCard.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 
 export default function SettingsPage() {
   const { provider, setProvider } = useProviderStore()
+  const { isPlatformAdmin, support } = useAuthStore()
   const [name, setName] = useState(provider?.name ?? '')
   const [address, setAddress] = useState(provider?.address ?? '')
   const [saving, setSaving] = useState(false)
@@ -37,7 +44,11 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <Header title="Salon" />
+      <LicenseNotice provider={provider} />
       <div className="flex-1 p-4 space-y-4">
+        {provider && <TodayCard providerId={provider.id} />}
+        <BannerCard path={provider?.banner_path} onSave={async blob => setProvider(await saveBanner(provider, blob))} />
+
         <Card>
           <form onSubmit={handleSave} className="space-y-4">
             <div>
@@ -138,11 +149,26 @@ export default function SettingsPage() {
           <ChevronRight size={22} className="ml-auto text-gray-400" aria-hidden="true" />
         </Link>
 
-        <Link to="/account" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 font-semibold">
+        {/* Both belong to the person who is logged in, not to the salon a supporter is visiting */}
+        {!support && <SupportCard />}
+
+        {provider && (
+          <p className="px-1 text-sm text-gray-500">Lizenz: {PLAN_LABELS[provider.plan_type]}, {licenseState(provider).label}</p>
+        )}
+
+        {isPlatformAdmin && !support && (
+          <Link to="/admin" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 font-semibold">
+            <ShieldCheck size={22} className="text-brand-500" aria-hidden="true" />
+            Adminportal
+            <ChevronRight size={22} className="ml-auto text-gray-400" aria-hidden="true" />
+          </Link>
+        )}
+
+        {!support && <Link to="/account" className="flex min-h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 font-semibold">
           <User size={22} className="text-brand-500" aria-hidden="true" />
           Konto, Passwort, Abmelden
           <ChevronRight size={22} className="ml-auto text-gray-400" aria-hidden="true" />
-        </Link>
+        </Link>}
 
       </div>
       <BottomNav />

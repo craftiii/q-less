@@ -34,13 +34,18 @@ export default function LoginPage() {
     setSubmitting(true)
     setError(null)
     const { error } = await supabase.auth.signInWithPassword({ email: loginToEmail(login), password })
-    if (error) { setError('Benutzername, E-Mail oder Passwort falsch.'); setSubmitting(false) }
+    if (error) {
+      setError(error.code === 'invalid_credentials'
+        ? 'Benutzername, E-Mail oder Passwort falsch.'
+        : 'Der Login geht gerade nicht. Bitte prüfe deine Internetverbindung und versuch es gleich noch einmal.')
+      setSubmitting(false)
+    }
   }
 
   if (loading) return <div className="flex h-full items-center justify-center"><Spinner size="lg" /></div>
 
   return (
-    <AuthShell title="Willkommen zurück" subtitle="Login für Salon und Team">
+    <AuthShell title="Willkommen zurück" subtitle="Login für Salon, Team und Kunden">
       <Card className="p-5 text-gray-900">
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
@@ -68,8 +73,9 @@ export default function LoginPage() {
       </Card>
       <div className="flex justify-between text-sm">
         <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Passwort vergessen?</Link>
-        <Link to="/signup" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Konto erstellen</Link>
+        <Link to="/signup" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">Salon anmelden</Link>
       </div>
+      <Link to="/join" className="text-center text-sm text-white underline underline-offset-4">Als Kunde ein Konto anlegen</Link>
     </AuthShell>
   )
 }
