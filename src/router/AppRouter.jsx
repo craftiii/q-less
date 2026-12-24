@@ -16,6 +16,8 @@ import SalonLoadPage from '../pages/customer/SalonLoadPage.jsx'
 import QueueStatusPage from '../pages/customer/QueueStatusPage.jsx'
 import NotificationPage from '../pages/customer/NotificationPage.jsx'
 import NearbyPage from '../pages/customer/NearbyPage.jsx'
+import SalonsPage from '../pages/customer/SalonsPage.jsx'
+import ScanPage from '../pages/customer/ScanPage.jsx'
 import JoinPage from '../pages/customer/JoinPage.jsx'
 import CustomerProfilePage from '../pages/customer/CustomerProfilePage.jsx'
 import AdminPage from '../pages/admin/AdminPage.jsx'
@@ -179,6 +181,8 @@ export default function AppRouter() {
           <Route path="/notify/:customerToken" element={<NotificationPage />} />
 
           <Route path="/nearby" element={<NearbyPage />} />
+          <Route path="/scan" element={<ScanPage />} />
+          <Route path="/salons" element={<RequireLogin><SalonsPage /></RequireLogin>} />
           <Route path="/join" element={<JoinPage />} />
           <Route path="/me" element={<RequireLogin><CustomerProfilePage /></RequireLogin>} />
 

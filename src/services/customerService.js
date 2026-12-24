@@ -12,6 +12,8 @@ export const saveMyCustomer = (name, customerToken) => rpc('save_my_customer', {
 export const setMyFavorite = (qrToken, on) => rpc('set_my_favorite', { p_qr_token: qrToken, p_on: on })
 export const deleteMyCustomer = () => rpc('delete_my_customer')
 
+export const searchSalons = query => rpc('search_salons', { p_query: query })
+
 /** Empty unless at least two salons are close */
 export const getSalonsNearby = (lat, lng) => rpc('get_salons_nearby', { p_lat: lat, p_lng: lng })
 

@@ -6,11 +6,13 @@ import { useGeoStore } from '../../store/geoStore.js'
 import { useGeolocation } from '../../hooks/useGeolocation.js'
 import { useLocationAllowed } from '../../hooks/useLocationAllowed.js'
 import { useMyCustomer } from '../../hooks/useMyCustomer.js'
+import { homePath } from '../../utils/accountMenu.js'
 import { formatDateTime } from '../../utils/dateTime.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
 import { NearbyLink } from '../../components/customer/NearbyLink.jsx'
+import { QueueUpCard } from '../../components/customer/QueueUpCard.jsx'
 import { SalonRow } from '../../components/customer/SalonRow.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Card } from '../../components/ui/Card.jsx'
@@ -30,7 +32,7 @@ function NameForm({ name: stored = '', onSave, label }) {
 /** Everyone with a login can have a customer profile, also owners and staff members */
 export default function CustomerProfilePage() {
   const navigate = useNavigate()
-  const role = useAuthStore(s => s.role)
+  const auth = useAuthStore()
   const { customer, error, save, setFavorite, remove } = useMyCustomer()
   const [toast, setToast] = useState(null)
   useGeolocation(useLocationAllowed())
@@ -47,7 +49,7 @@ export default function CustomerProfilePage() {
   return (
     <AppShell>
       {toast && <Toast key={toast} message={toast} onDone={() => setToast(null)} />}
-      <Header title={customer ? `Hallo ${customer.name}` : 'Dein Profil'} onBack={role === 'customer' ? undefined : () => navigate(-1)} />
+      <Header title={customer ? `Hallo ${customer.name}` : 'Dein Profil'} onBack={auth.role === 'customer' ? undefined : () => navigate(homePath(auth))} />
       <div className="flex-1 space-y-6 px-4 py-5">
         {error && <p className="text-red-700" role="alert">{error}</p>}
         {customer === undefined && !error && <div className="flex justify-center py-10"><Spinner /></div>}
@@ -70,6 +72,8 @@ export default function CustomerProfilePage() {
               </Link>
             ))}
 
+            <QueueUpCard />
+
             <NearbyLink lat={lat} lng={lng} className="border border-gray-300 bg-white text-brand-700" />
 
             <section className="space-y-2">
@@ -77,7 +81,7 @@ export default function CustomerProfilePage() {
               {customer.favorites.map(s => (
                 <SalonRow key={s.qr_token} salon={s} action={<FavoriteButton on onChange={on => run(() => setFavorite(s.qr_token, on))} className="mr-1 text-red-600" />} />
               ))}
-              {customer.favorites.length === 0 && <p className="flex gap-2 text-gray-600"><Heart size={20} className="mt-0.5 shrink-0" aria-hidden="true" />Tippe bei einem Salon auf das Herz, dann siehst du hier, wie voll es dort ist.</p>}
+              {customer.favorites.length === 0 && <p className="flex gap-2 text-gray-600"><Heart size={20} className="mt-0.5 shrink-0" aria-hidden="true" /><span>Tippe bei einem Laden auf das Herz, dann siehst du hier, wie voll es dort ist. <Link to="/salons" className="font-semibold text-brand-700 underline underline-offset-4">Laden suchen</Link></span></p>}
             </section>
 
             <section className="space-y-2">
@@ -90,7 +94,8 @@ export default function CustomerProfilePage() {
                     <span className="block text-sm text-gray-500">{h.salon}{h.staff && `, bei ${h.staff}`}</span>
                     <span className="block text-sm text-gray-500">{formatDateTime(h.at)}</span>
                   </span>
-                  <Link to={`/check-in/${h.qr_token}`} className="row-action shrink-0 -mr-2">Wieder hin</Link>
+                  <Link to={`/check-in/${h.qr_token}`} className="row-action shrink-0">Wieder hin</Link>
+                  <FavoriteButton on={customer.favorites.some(f => f.qr_token === h.qr_token)} onChange={on => run(() => setFavorite(h.qr_token, on))} className="-ml-3 -mr-3 text-red-600" />
                 </Card>
               ))}
             </section>

@@ -28,3 +28,5 @@ export const PLAN_TYPE = {
 
 export const STAFF_LOGIN_DOMAIN = 'internal.qless.cloud' // must match supabase/functions/invite-staff
 export const MIN_PASSWORD_LENGTH = 8
+export const SALON_SEARCH_MIN = 3 // must match search_salons in the DB
+export const QR_SCAN_INTERVAL = 200 // ms between two looks at the camera picture

@@ -13,6 +13,8 @@ import { SelectRow } from '../../components/ui/SelectRow.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
 import { StateMessage } from '../../components/ui/StateMessage.jsx'
 import { StaffIndexCard } from '../../components/staff/StaffIndexCard.jsx'
+import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
+import { useMyCustomer } from '../../hooks/useMyCustomer.js'
 import { useSalonLoad } from '../../hooks/useSalonLoad.js'
 import { peopleLabel, peopleInQueue } from '../../utils/salonLoad.js'
 
@@ -45,6 +47,7 @@ export default function CheckInPage() {
   }, [qrToken])
 
   const load = useSalonLoad(provider?.id)
+  const { customer, setFavorite } = useMyCustomer()
   const experts = staff.filter(m => m.top_service_ids.includes(selectedService))
   // "Experte" sends the customer to somebody, so only to people who take customers from the general queue
   const expertAvailable = experts.some(m => m.takes_pool)
@@ -86,6 +89,7 @@ export default function CheckInPage() {
     <AppShell tone="dark">
       <StateMessage icon={DoorClosed} title={provider.name}>
         <p className="text-lg text-brand-100">Die Warteschlange ist gerade geschlossen. Bitte komm später wieder.</p>
+        {customer && <Link to="/salons" className="py-2 font-semibold underline underline-offset-4">Anderen Laden auswählen</Link>}
       </StateMessage>
     </AppShell>
   )
@@ -96,8 +100,14 @@ export default function CheckInPage() {
     <AppShell>
       <SalonBanner path={provider?.banner_path} />
       <header className="bleed bg-brand-700 px-5 pt-8 pb-7 text-white" style={{ '--bleed': '#083c3f' }}>
-        <p className="text-brand-100">Willkommen bei</p>
-        <h1 className="text-4xl font-black leading-tight tracking-tight">{provider?.name}</h1>
+        {customer && <Link to="/me" className="row-action -ml-2.5 -mt-4 mb-1 !text-white"><ArrowLeft size={18} aria-hidden="true" />Mein Profil</Link>}
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-brand-100">Willkommen bei</p>
+            <h1 className="text-4xl font-black leading-tight tracking-tight break-words">{provider?.name}</h1>
+          </div>
+          {customer && <FavoriteButton on={customer.favorites.some(f => f.qr_token === qrToken)} onChange={on => setFavorite(qrToken, on).catch(console.error)} className="-mr-2 text-ticket-400 hover:bg-white/15" />}
+        </div>
       </header>
 
       <div className="flex-1 space-y-3 px-4 py-5">

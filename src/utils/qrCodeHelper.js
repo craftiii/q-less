@@ -24,3 +24,13 @@ export function getOrCreateCustomerToken() {
   }
   return token
 }
+
+const LIVE_HOSTS = ['qless.cloud', 'www.qless.cloud']
+
+/** Token of a scanned Q-Less code, null for every other code. A foreign address is never opened */
+export function qrTokenFromText(text, ownHost = window.location.host) {
+  let url
+  try { url = new URL(text) } catch { return null }
+  if (![...LIVE_HOSTS, ownHost].includes(url.host)) return null
+  return url.pathname.match(/^\/check-in\/([\w-]+)\/?$/)?.[1] ?? null
+}

@@ -93,6 +93,7 @@ Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick
 | `create_support_code`, `get_support_status`, `end_support_access`, `set_my_staff_card` | owner | Support access, link the own staff card |
 | `delete_my_salon` | owner, never support | Deletes the salon, team logins and own login. Needs a password sign-in within 5 minutes, the salon name, and no files left in storage (`016_delete_salon.sql`) |
 | `admin_list_salons`, `admin_update_license`, `redeem_support_code` | platform admin | Admin portal |
+| `search_salons` | any login | Salons by name or place, from 3 characters, at most 10 (`017_search_salons.sql`) |
 | `get_salons_nearby` | anyone | Salons within 10 km, empty below two |
 | `set_my_pool` | staff if allowed | Take customers from the general queue or not |
 | `get_appointment_counts` | owner, staff | Appointments per day for the calendar |

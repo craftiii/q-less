@@ -4,7 +4,7 @@ Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 015
 
 | Ansicht | Adresse | Login |
 |---|---|---|
-| Gast | `/check-in/…`, `/status/…`, `/salon/…`, `/nearby` | keiner |
+| Gast | `/check-in/…`, `/status/…`, `/salon/…`, `/nearby`, `/scan` | keiner |
 | Nutzer | `/me` | E-Mail, freiwillig (`/join`) |
 | Angestellter | `/staff` | Benutzername vom Chef |
 | Laden | `/provider` | E-Mail des Chefs |
@@ -14,6 +14,7 @@ Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 015
 |---|---|---|---|---|---|
 | Einreihen, eigene Wartemarke, Auslastung, Weg zum Salon | ja | ja | ja | ja | ja |
 | Läden in der Nähe (Standort frei, mindestens zwei im Umkreis von 10 km) | ja | ja | ja | ja | ja |
+| Laden suchen | nein | ja | ja | ja | ja |
 | Eigene Besuche, Lieblingsläden | nein | ja | mit Kundenprofil | mit Kundenprofil | mit Kundenprofil |
 | Schlange des Salons sehen | nein | nein | ja | ja | mit Code |
 | Kunden aufrufen, abschließen, entfernen | nein | nein | eigene | alle | mit Code |
