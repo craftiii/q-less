@@ -24,6 +24,7 @@ Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 015
 | Kunden aus der allgemeinen Schlange an/aus | nein | nein | wenn der Chef es erlaubt | für alle | mit Code |
 | Team, Leistungen, Banner, Standort, Öffnen/Schließen | nein | nein | nein | ja | mit Code |
 | Supportcode erzeugen, Zugriff beenden | nein | nein | nein | ja | nein |
+| Salon und Konto löschen | nein | nein | nein | ja, mit Passwort und Salonname | nein, auch nicht mit Code |
 | Lizenz, Sperre, Notiz je Salon | nein | nein | nein | nur ansehen (ohne Notiz) | ja |
 
 ## Regeln

@@ -46,6 +46,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Willkommen zurück" subtitle="Login für Salon, Team und Kunden">
+      {params.get('deleted') && <p className="rounded-xl bg-white/15 p-3 text-center" role="status">Dein Salon ist gelöscht.</p>}
       <Card className="p-5 text-gray-900">
         <form onSubmit={handleLogin} className="space-y-4">
           <div>

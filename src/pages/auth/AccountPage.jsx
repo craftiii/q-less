@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../services/supabase.js'
-import { signOut } from '../../services/authService.js'
+import { deleteMySalon, signOut } from '../../services/authService.js'
 import { useAuthStore } from '../../store/authStore.js'
+import { useProviderStore } from '../../store/providerStore.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
+import { DeleteSalonCard } from '../../components/provider/DeleteSalonCard.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
@@ -21,7 +23,8 @@ function Section({ title, children }) {
 
 export default function AccountPage() {
   const navigate = useNavigate()
-  const { user } = useAuthStore()
+  const { user, support, isPlatformAdmin } = useAuthStore()
+  const provider = useProviderStore(s => s.provider)
   const [newEmail, setNewEmail] = useState('')
   const [currentPw, setCurrentPw] = useState('')
   const [newPw, setNewPw] = useState('')
@@ -58,10 +61,9 @@ export default function AccountPage() {
     navigate('/login', { replace: true })
   }
 
-  async function handleDelete() {
-    if (!confirm('Konto wirklich löschen? Alle Daten gehen verloren.')) return
-    await signOut()
-    navigate('/login', { replace: true })
+  async function handleDelete(input) {
+    await deleteMySalon({ user, ...input })
+    window.location.replace('/login?deleted=1') // full load, nothing of the salon stays in memory
   }
 
   return (
@@ -123,11 +125,11 @@ export default function AccountPage() {
           </Button>
         </Section>
 
-        <Section title="Konto löschen">
-          <Button variant="danger" className="w-full" onClick={handleDelete}>
-            Konto löschen
-          </Button>
-        </Section>
+        {!support && provider && (
+          <Section title="Salon und Konto löschen">
+            <DeleteSalonCard salonName={provider.name} keepsLogin={isPlatformAdmin} onDelete={handleDelete} />
+          </Section>
+        )}
 
       </div>
       <BottomNav />

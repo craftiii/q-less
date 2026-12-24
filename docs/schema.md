@@ -91,6 +91,7 @@ Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick
 | `get_stats`, `get_history` | owner, staff only for themselves | Numbers of a period / finished entries of one day (`013_stats_history.sql`) |
 | `can_manage_salon`, `my_support_salon` | internal, RLS | Owner of the salon, or platform admin with a running support access. Use this instead of comparing with `auth.uid()` |
 | `create_support_code`, `get_support_status`, `end_support_access`, `set_my_staff_card` | owner | Support access, link the own staff card |
+| `delete_my_salon` | owner, never support | Deletes the salon, team logins and own login. Needs a password sign-in within 5 minutes, the salon name, and no files left in storage (`016_delete_salon.sql`) |
 | `admin_list_salons`, `admin_update_license`, `redeem_support_code` | platform admin | Admin portal |
 | `get_salons_nearby` | anyone | Salons within 10 km, empty below two |
 | `set_my_pool` | staff if allowed | Take customers from the general queue or not |

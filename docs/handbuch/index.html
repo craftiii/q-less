@@ -78,6 +78,7 @@ table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;
 <div><dt>Banner</dt><dd>Ein eigenes Bild, das Kunden oben beim Einreihen und auf der Wartemarke sehen.</dd></div>
 <div><dt>QR-Code und Standort</dt><dd>QR-Code als Bild speichern und aushängen. Der Standort wird für Wegzeit und „Läden in der Nähe“ gebraucht.</dd></div>
 <div><dt>Angemeldet bleiben, abmelden</dt><dd>Q-Less merkt sich den Login auf jedem Gerät. „Abmelden“ steht unter „Salon“ oben rechts und gilt nur für dieses Gerät, das Tablet am Tresen bleibt angemeldet.</dd></div>
+<div><dt>Salon löschen</dt><dd>Unter „Salon“, „E-Mail und Passwort“, ganz unten. Verlangt den Namen des Salons und das Passwort und entfernt dann alles: Team, Logins, Bilder, Termine, Verlauf. Das lässt sich nicht zurückholen.</dd></div>
 <div><dt>Hilfe vom Support</dt><dd>Nur mit einem Code, den der Laden selbst erzeugt. Der Chef sieht den Zugriff und kann ihn jederzeit beenden.</dd></div></dl></div>
 <div class="role"><div class="shots"><figure><img loading="lazy" src="bilder/banner.jpg" alt="Banner hochladen"><figcaption>Banner hochladen</figcaption></figure><figure><img loading="lazy" src="bilder/supportcode.jpg" alt="Supportcode"><figcaption>Supportcode erzeugen</figcaption></figure></div>
 <div><h3>So richtet ein neuer Salon Q-Less ein</h3><ol><li>Salon anmelden, Name und Adresse eintragen</li><li>Leistungen mit Dauer anlegen</li><li>Team anlegen, Logins vergeben, eigene Karte mit „Das bin ich“ verbinden</li><li>Standort speichern, auf Wunsch ein Banner hochladen</li><li>QR-Code speichern, ausdrucken, am Eingang aufhängen</li><li>Schlange öffnen</li></ol></div></div></section>
@@ -103,7 +104,7 @@ table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;
 <section class="band" id="stand"><h2>Was es gibt und was noch kommt</h2>
 <div class="cols"><div><h3>Neu online seit 24. Dezember 2026</h3><ul><li>Statistik und Verlauf</li><li>Kalender, Banner, Umschalten für den Chef</li><li>Zuteilung je Mitarbeiter</li><li>Nutzerkonto und Läden in der Nähe</li><li>Adminportal, Lizenzen, Supportcode</li></ul></div>
 <div><h3>Geplant</h3><ul><li>Karte mit Route auf der Wartemarke</li><li>Hinweis aufs Handy, auch wenn die Seite zu ist, später WhatsApp</li><li>Eigene Ansicht für das Tablet am Tresen</li><li>Bewertungen</li></ul></div></div>
-<h3 style="margin-top:36px">Änderungen an diesem Handbuch</h3><ul class="log"><li><b>24.12.2026</b><span>Erste Fassung mit allen fünf Ansichten. Abmelden für den Laden ergänzt</span></li></ul></section>
+<h3 style="margin-top:36px">Änderungen an diesem Handbuch</h3><ul class="log"><li><b>24.12.2026</b><span>Erste Fassung mit allen fünf Ansichten. Abmelden und Löschen für den Laden ergänzt</span></li></ul></section>
 </main>
 <script>{
 const H=['Gast','Nutzer','Angestellter','Chef','Admin'],R=`Einreihen, Wartemarke, Auslastung|ja|ja|ja|ja|ja
@@ -113,7 +114,7 @@ Termine eintragen und absagen|nein|nein|eigene|alle|mit Code
 Statistik und Verlauf|nein|nein|eigene|ganzer Salon|mit Code
 Allgemeine Schlange an oder aus|nein|nein|wenn erlaubt|für alle|mit Code
 Team, Leistungen, Banner, Öffnen|nein|nein|nein|ja|mit Code
-Supportcode erzeugen|nein|nein|nein|ja|nein
+Supportcode erzeugen, Salon löschen|nein|nein|nein|ja|nein
 Lizenz und Sperre|nein|nein|nein|ansehen|ja`
 document.getElementById('rows').innerHTML=R.split('\n').map(r=>{const[f,...c]=r.split('|');return`<tr><th scope="row">${f}</th>${c.map((v,i)=>`<td data-l="${H[i]}">${v}</td>`).join('')}</tr>`}).join('')
 }</script></body></html>

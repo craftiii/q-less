@@ -23,3 +23,16 @@ export async function replaceImage({ bucket, folder, oldPath, blob, persist }) {
   }
   if (oldPath) await files.remove([oldPath])
 }
+
+/** Deletes every file below this folder, also in subfolders */
+export async function emptyFolder(bucket, folder) {
+  const files = supabase.storage.from(bucket)
+  const { data, error } = await files.list(folder, { limit: 1000 })
+  if (error) throw error
+  // Subfolders come back without an id
+  await Promise.all(data.filter(f => !f.id).map(f => emptyFolder(bucket, `${folder}/${f.name}`)))
+  const paths = data.filter(f => f.id).map(f => `${folder}/${f.name}`)
+  if (!paths.length) return
+  const { error: removeError } = await files.remove(paths)
+  if (removeError) throw removeError
+}
