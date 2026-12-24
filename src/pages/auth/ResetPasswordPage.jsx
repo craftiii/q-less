@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { supabase } from '../../services/supabase.js'
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { setPassword as savePassword } from '../../services/authService.js'
+import { useAuthStore } from '../../store/authStore.js'
 import { AuthShell } from '../../components/layout/AuthShell.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -12,30 +13,21 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    // Supabase sets the session from the URL hash on this page
-    supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') setReady(true)
-    })
-  }, [])
+  const recovery = useAuthStore(s => s.recovery)
 
   async function handleReset(e) {
     e.preventDefault()
     if (password !== confirm) { setError('Passwörter stimmen nicht überein.'); return }
     if (password.length < 8) { setError('Mindestens 8 Zeichen.'); return }
     setSubmitting(true)
-    const { error } = await supabase.auth.updateUser({ password })
-    if (error) { setError(error.message); setSubmitting(false) }
-    else navigate('/provider', { replace: true })
+    try {
+      await savePassword(password)
+      navigate('/', { replace: true })
+    } catch (err) { setError(err.message); setSubmitting(false) }
   }
 
-  if (!ready) return (
-    <div className="flex h-full items-center justify-center">
-      <Spinner size="lg" />
-    </div>
-  )
+  // Only with a fresh link from the e-mail, not for everyone who finds an open session
+  if (!recovery) return <Navigate to="/forgot-password" replace />
 
   return (
     <AuthShell title="Neues Passwort">

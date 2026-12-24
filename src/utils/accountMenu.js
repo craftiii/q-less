@@ -22,5 +22,5 @@ export function accountMenu({ user, role, staffProfile, isPlatformAdmin, support
 /** First page after the login */
 export function homePath({ role, isPlatformAdmin, support }) {
   if (isPlatformAdmin && !support) return '/admin'
-  return { admin: '/provider', staff: '/staff', platform: '/admin', customer: '/me' }[role] ?? '/onboarding'
+  return { admin: '/provider', staff: '/staff', platform: '/admin', customer: '/me' }[role] ?? '/join'
 }

@@ -94,6 +94,8 @@ Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick
 | `create_support_code`, `get_support_status`, `end_support_access`, `set_my_staff_card` | owner | Support access, link the own staff card |
 | `delete_my_salon` | owner, never support | Deletes the salon, team logins and own login. Needs a password sign-in within 5 minutes, the salon name, and no files left in storage (`016_delete_salon.sql`) |
 | `admin_list_salons`, `admin_update_license`, `redeem_support_code` | platform admin | Admin portal |
+| `create_staff_code`, `redeem_staff_code`, `unlink_staff_account` | owner / customer / both | A person links the own account to a staff card, and ends it (`021_staff_code.sql`) |
+| `second_factor_ok` | internal, RLS | False if the person has a second factor but this session has not confirmed it (`020_second_factor.sql`) |
 | `admin_approve_salon` | platform admin | Releases a new salon, or confirms a new name (`019_approve_salons.sql`) |
 | `search_salons` | any login | Salons by name or place, from 3 characters, at most 10 (`017_search_salons.sql`) |
 | `get_salons_nearby` | anyone | Salons within 10 km, empty below two |
@@ -165,7 +167,7 @@ Calculated only on the server (`plan_queue`), tested in `tests/queue-plan.test.j
 
 `providers.approved_at` NULL = waits for approval: `salon_licensed` is false, so no search, no nearby, no walk-ins. `approved_name` shows a later rename. Neither can be written by the owner.
 
-Tables without direct access, functions only: `check_in_log`, `platform_admins`, `provider_notes`, `support_codes`, `support_sessions`, `support_failures`, `customers`, `customer_favorites`, `customer_visits`.
+Tables without direct access, functions only: `check_in_log`, `platform_admins`, `provider_notes`, `support_codes`, `support_sessions`, `support_failures`, `staff_codes`, `staff_code_failures`, `customers`, `customer_favorites`, `customer_visits`.
 Banner: storage bucket `banners`, path `<provider_id>/<file>.jpg` in `providers.banner_path`.
 
 Top skills = `staff.top_service_ids`, at most 3 services of the salon. Photos: storage bucket `avatars`, path `<provider_id>/<staff_id>/<file>.jpg` in `staff.avatar_path`.

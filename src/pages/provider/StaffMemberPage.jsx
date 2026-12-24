@@ -16,6 +16,7 @@ import { ColorPicker } from '../../components/staff/ColorPicker.jsx'
 import { InviteBadge } from '../../components/staff/InviteBadge.jsx'
 import { PoolSetting } from '../../components/staff/PoolSetting.jsx'
 import { PhotoPicker } from '../../components/staff/PhotoPicker.jsx'
+import { StaffCodeBox } from '../../components/staff/StaffCodeBox.jsx'
 import { TopSkillsPicker } from '../../components/staff/TopSkillsPicker.jsx'
 
 export default function StaffMemberPage() {
@@ -23,7 +24,7 @@ export default function StaffMemberPage() {
   const navigate = useNavigate()
   const { provider } = useProviderStore()
   const support = useAuthStore(s => s.support)
-  const { member, services, error, reload, save, savePhoto, toggleActive, toggleSuspended, setPool, linkMe, remove } =
+  const { member, services, error, reload, save, savePhoto, toggleActive, toggleSuspended, unlink, setPool, linkMe, remove } =
     useStaffMember(staffId, provider?.id)
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -50,7 +51,7 @@ export default function StaffMemberPage() {
   }
 
   async function handleDelete() {
-    if (!confirm(`${member.name} wirklich löschen? Login und Foto werden entfernt.`)) return
+    if (!confirm(`${member.name} wirklich löschen? ${member.username ? 'Login und Foto werden' : 'Das Foto wird'} entfernt.`)) return
     setBusy(true)
     try {
       await remove()
@@ -59,6 +60,10 @@ export default function StaffMemberPage() {
       setToast(e.message)
       setBusy(false)
     }
+  }
+
+  async function handleUnlink() {
+    if (confirm(`${member.name} vom Team trennen? Das eigene Konto bleibt, der Zugang zum Salon endet.`)) await run(unlink, 'Verbindung gelöst')
   }
 
   const isOwner = Boolean(member?.user_id) && member.user_id === member.provider_id
@@ -126,12 +131,20 @@ export default function StaffMemberPage() {
             </div>
             {member.username && <p className="mt-1 text-sm text-gray-500 break-all">{member.username}</p>}
             {isOwner && <p className="mt-1 text-sm text-gray-500">Diese Karte gehört zum Chef-Login. In der Schlange wechselst du zwischen „Laden“ und „Meine Kunden“.</p>}
+            {!isOwner && !hasLogin && (
+              <div className="mt-3 space-y-2">
+                <p className="text-sm text-gray-600">Hat {member.name} ein eigenes Q-Less-Konto, reicht ein Code. Ohne eigenes Konto richtest du einen Login mit Benutzername ein, dafür ist keine E-Mail nötig.</p>
+                <StaffCodeBox member={member} />
+              </div>
+            )}
+            {hasLogin && !member.username && <p className="mt-1 text-sm text-gray-500">{member.name} nutzt das eigene Q-Less-Konto.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {isOwner && !support && <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => run(() => linkMe(false), 'Verbindung gelöst')}>Das bin ich nicht</Button>}
-              {!isOwner && !hasLogin && !support && <Button className="flex-1" disabled={busy} onClick={() => run(() => linkMe(true), 'Mit deinem Login verbunden')}>Das bin ich</Button>}
-              {!isOwner && !hasLogin && <Button variant="secondary" className="flex-1" onClick={() => setAccountOpen(true)}>Login einrichten</Button>}
+              {!isOwner && !hasLogin && !support && <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => run(() => linkMe(true), 'Mit deinem Login verbunden')}>Das bin ich</Button>}
+              {!isOwner && !hasLogin && <Button variant="secondary" className="flex-1" onClick={() => setAccountOpen(true)}>Login mit Benutzername</Button>}
               {hasLogin && member.username && <Button variant="secondary" className="flex-1" onClick={() => setAccountOpen(true)}>Neues Passwort</Button>}
-              {hasLogin && (
+              {hasLogin && !member.username && <Button variant="secondary" className="flex-1" disabled={busy} onClick={handleUnlink}>Verbindung lösen</Button>}
+              {hasLogin && member.username && (
                 <Button variant="secondary" className="flex-1" disabled={busy}
                   onClick={() => run(toggleSuspended, member.is_suspended ? 'Login entsperrt' : 'Login gesperrt')}>
                   {member.is_suspended ? 'Entsperren' : 'Sperren'}

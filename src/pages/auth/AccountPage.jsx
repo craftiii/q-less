@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { supabase } from '../../services/supabase.js'
-import { deleteMySalon, signOut } from '../../services/authService.js'
+import { Link, useNavigate } from 'react-router-dom'
+import { changeEmail, changePassword, deleteMySalon, signOut } from '../../services/authService.js'
 import { useAuthStore } from '../../store/authStore.js'
 import { useProviderStore } from '../../store/providerStore.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
@@ -36,10 +35,12 @@ export default function AccountPage() {
   async function handleEmailChange(e) {
     e.preventDefault()
     setSaving(true)
-    const { error } = await supabase.auth.updateUser({ email: newEmail })
-    setEmailMsg(error ? { ok: false, text: error.message } : { ok: true, text: 'Bestätigungs-E-Mail gesendet.' })
+    try {
+      await changeEmail(newEmail)
+      setEmailMsg({ ok: true, text: 'Bestätigungs-E-Mail gesendet.' })
+      setNewEmail('')
+    } catch (err) { setEmailMsg({ ok: false, text: err.message }) }
     setSaving(false)
-    setNewEmail('')
   }
 
   async function handlePasswordChange(e) {
@@ -47,13 +48,12 @@ export default function AccountPage() {
     if (newPw !== confirmPw) { setPwMsg({ ok: false, text: 'Passwörter stimmen nicht überein.' }); return }
     if (newPw.length < 8) { setPwMsg({ ok: false, text: 'Mindestens 8 Zeichen.' }); return }
     setSaving(true)
-    // Re-authenticate first
-    const { error: authErr } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPw })
-    if (authErr) { setPwMsg({ ok: false, text: 'Aktuelles Passwort falsch.' }); setSaving(false); return }
-    const { error } = await supabase.auth.updateUser({ password: newPw })
-    setPwMsg(error ? { ok: false, text: error.message } : { ok: true, text: 'Passwort geändert.' })
+    try {
+      await changePassword({ user, current: currentPw, next: newPw })
+      setPwMsg({ ok: true, text: 'Passwort geändert.' })
+      setCurrentPw(''); setNewPw(''); setConfirmPw('')
+    } catch (err) { setPwMsg({ ok: false, text: err.message }) }
     setSaving(false)
-    setCurrentPw(''); setNewPw(''); setConfirmPw('')
   }
 
   async function handleLogout() {
@@ -116,6 +116,8 @@ export default function AccountPage() {
                 {saving ? <Spinner size="sm" /> : 'Passwort ändern'}
               </Button>
             </form>
+            {/* Whoever only uses Google has none yet, and needs one to delete the salon */}
+            <Link to="/forgot-password" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline underline-offset-4">Noch kein Passwort oder vergessen? Link per E-Mail</Link>
           </Card>
         </Section>
 

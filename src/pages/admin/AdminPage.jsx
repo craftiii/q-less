@@ -8,6 +8,7 @@ import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Header } from '../../components/layout/Header.jsx'
 import { SupportStrip } from '../../components/support/SupportStrip.jsx'
 import { SalonLicenseCard } from '../../components/admin/SalonLicenseCard.jsx'
+import { SecondFactorCard } from '../../components/admin/SecondFactorCard.jsx'
 import { SupportCodeCard } from '../../components/admin/SupportCodeCard.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
@@ -55,6 +56,7 @@ export default function AdminPage() {
         <div className="space-y-4">
           <SupportCodeCard onSubmit={enterSalon} />
           {!support && <Views />}
+          <SecondFactorCard />
         </div>
         <section className="space-y-3">
           <h2 className="text-lg font-bold">Salons {salons && `(${salons.length})`}</h2>

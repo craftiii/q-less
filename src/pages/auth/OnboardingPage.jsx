@@ -8,6 +8,7 @@ import { createService } from '../../services/catalogService.js'
 import { createStaffMember } from '../../services/staffService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { Logo } from '../../components/layout/Logo.jsx'
+import { FeatureList } from '../../components/customer/FeatureList.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
@@ -217,6 +218,10 @@ function StepFertig({ onFinish }) {
       <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-ticket-400 text-brand-900"><Check size={40} strokeWidth={3} aria-hidden="true" /></span>
       <h2 className="text-2xl font-extrabold">Alles eingerichtet!</h2>
       <p className="text-sm text-gray-500">Q-Less prüft deinen Salon jetzt noch. Nach der Freigabe können sich Kunden über diesen Link einreihen.</p>
+      <Card className="space-y-4">
+        <h3 className="text-left text-lg font-bold">Das kannst du jetzt</h3>
+        <FeatureList role="salon" />
+      </Card>
       <Card>
         <p className="text-xs text-gray-400 mb-1">Dein Check-in Link</p>
         <p className="text-xs font-mono text-brand-600 break-all">{checkInUrl}</p>

@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../services/supabase.js'
+import { getSignInState, signOut } from '../services/authService.js'
+import { rememberLogin } from '../utils/lastLogin.js'
 import { homePath } from '../utils/accountMenu.js'
 import { getProvider } from '../services/providerService.js'
 import { getMyAccess } from '../services/accessService.js'
@@ -19,6 +21,7 @@ import NearbyPage from '../pages/customer/NearbyPage.jsx'
 import SalonsPage from '../pages/customer/SalonsPage.jsx'
 import ScanPage from '../pages/customer/ScanPage.jsx'
 import JoinPage from '../pages/customer/JoinPage.jsx'
+import UpgradePage from '../pages/customer/UpgradePage.jsx'
 import CustomerProfilePage from '../pages/customer/CustomerProfilePage.jsx'
 import AdminPage from '../pages/admin/AdminPage.jsx'
 import DashboardPage from '../pages/provider/DashboardPage.jsx'
@@ -30,9 +33,9 @@ import SettingsPage from '../pages/provider/SettingsPage.jsx'
 import AppointmentsPage from '../pages/appointments/AppointmentsPage.jsx'
 import StatsPage from '../pages/stats/StatsPage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
-import SignupPage from '../pages/auth/SignupPage.jsx'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage.jsx'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage.jsx'
+import SecondFactorPage from '../pages/auth/SecondFactorPage.jsx'
 import OnboardingPage from '../pages/auth/OnboardingPage.jsx'
 import AccountPage from '../pages/auth/AccountPage.jsx'
 import StaffDashboardPage from '../pages/staff/StaffDashboardPage.jsx'
@@ -40,12 +43,10 @@ import StaffProfilePage from '../pages/staff/StaffProfilePage.jsx'
 import StaffPasswordPage from '../pages/staff/StaffPasswordPage.jsx'
 
 const NO_ACCESS = { platform_admin: false, support: null }
-// Pages that deal with a login that has no role yet
-const ROLE_PENDING_PATHS = ['/join', '/me']
 
 function AuthLoader({ children }) {
   const navigate = useNavigate()
-  const { setUser, setRole, setStaffProfile, setAccess, setLoading, loading } = useAuthStore()
+  const { setUser, setRole, setStaffProfile, setAccess, setNeedsCode, setRecovery, setLoading, loading, needsCode } = useAuthStore()
   const { setProvider } = useProviderStore()
 
   useEffect(() => {
@@ -53,6 +54,7 @@ function AuthLoader({ children }) {
       if (!session) {
         // Signed out: clear everything, the next person may use the same tablet
         setUser(null); setRole(null); setStaffProfile(null); setAccess(NO_ACCESS); setProvider(null)
+        setNeedsCode(false); setRecovery(false)
         setLoading(false)
         return
       }
@@ -63,6 +65,12 @@ function AuthLoader({ children }) {
         // The sign-up form goes on by itself after creating the login
         if (window.location.pathname !== '/join') setLoading(true)
       }
+      // Reads the stored session only. If that is broken, start over at the login
+      const signIn = await getSignInState().catch(() => null)
+      if (!signIn) { await signOut(); return }
+      if (signIn.needsCode) { setNeedsCode(true); setLoading(false); return }
+      if (useAuthStore.getState().needsCode) { setLoading(true); setNeedsCode(false) }
+      if (signIn.method) rememberLogin(signIn.method)
       setUser(session.user)
 
       const access = await getMyAccess().catch(() => NO_ACCESS)
@@ -93,9 +101,7 @@ function AuthLoader({ children }) {
       }
 
       const role = access.platform_admin ? 'platform' : await getMyCustomer().catch(() => null) ? 'customer' : null
-      if (role) setRole(role)
-      // Nothing yet: a new salon signing up
-      if (!role && !ROLE_PENDING_PATHS.includes(window.location.pathname)) navigate('/onboarding', { replace: true })
+      if (role) setRole(role) // without one, homePath leads to the sign-up, which only asks for the name then
       setLoading(false)
     }
 
@@ -104,6 +110,7 @@ function AuthLoader({ children }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       // Password or e-mail changed: same person, same role — reloading could restore a stale profile
       if (event === 'USER_UPDATED') { setUser(session.user); return }
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
       init(session)
     })
 
@@ -118,6 +125,7 @@ function AuthLoader({ children }) {
     )
   }
 
+  if (needsCode) return <SecondFactorPage />
   return children
 }
 
@@ -183,6 +191,7 @@ export default function AppRouter() {
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/salons" element={<RequireLogin><SalonsPage /></RequireLogin>} />
           <Route path="/join" element={<JoinPage />} />
+          <Route path="/upgrade/:target" element={<RequireLogin><UpgradePage /></RequireLogin>} />
           <Route path="/me" element={<RequireLogin><CustomerProfilePage /></RequireLogin>} />
 
           {/* Platform admin */}
@@ -190,10 +199,11 @@ export default function AppRouter() {
 
           {/* Auth */}
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
+          {/* Old links: there is one sign-up for everyone now */}
+          <Route path="/signup" element={<Navigate to="/join" replace />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/onboarding" element={<RequireLogin><OnboardingPage /></RequireLogin>} />
 
           {/* Admin */}
           <Route path="/provider" element={<RequireAdmin><DashboardPage /></RequireAdmin>} />

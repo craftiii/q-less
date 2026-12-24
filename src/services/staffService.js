@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { setPassword } from './authService.js'
 import { saveAvatar } from './avatarService.js'
 
 export async function getStaff(providerId) {
@@ -87,6 +88,25 @@ export const resetStaffPassword = (staffId, password) =>
 export const saveStaffPhoto = (member, blob) =>
   saveAvatar(member, blob, path => updateStaffMember(member.id, { avatar_path: path }))
 
+async function staffRpc(name, params) {
+  const { data, error } = await supabase.rpc(name, params)
+  if (error) throw new Error(error.code === 'P0001' ? error.message : 'Das hat nicht geklappt. Bitte noch einmal versuchen.')
+  return data
+}
+
+/** { code, expires_at }, for a person who already has a Q-Less account */
+export const createStaffCode = staffId => staffRpc('create_staff_code', { p_staff_id: staffId })
+
+/** { salon, name } */
+export async function redeemStaffCode(code) {
+  const joined = await staffRpc('redeem_staff_code', { p_code: code })
+  if (!joined) throw new Error('Dieser Code stimmt nicht oder ist abgelaufen.')
+  return joined
+}
+
+/** The account stays with the person, only the job ends. For the owner and the person */
+export const unlinkStaffAccount = staffId => staffRpc('unlink_staff_account', { p_staff_id: staffId })
+
 export async function deleteStaffMember(member) {
   // The photo first: without the staff row nobody is allowed to delete it any more
   if (member.avatar_path) await saveStaffPhoto(member, null)
@@ -94,12 +114,7 @@ export async function deleteStaffMember(member) {
 }
 
 export async function changeMyStaffPassword(password) {
-  const { error } = await supabase.auth.updateUser({ password })
-  if (error) {
-    if (error.code === 'same_password') throw new Error('Bitte ein anderes Passwort als das bisherige wählen.')
-    if (error.code === 'weak_password') throw new Error('Das Passwort ist zu schwach.')
-    throw new Error('Das Passwort konnte nicht gespeichert werden.')
-  }
+  await setPassword(password)
   const { error: confirmError } = await supabase.rpc('confirm_my_password_change')
   if (confirmError) throw new Error('Passwort gespeichert, aber die Bestätigung fehlt. Bitte neu anmelden.')
 }

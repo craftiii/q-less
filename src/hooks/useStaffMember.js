@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  deleteStaffMember, getMyStaffProfile, getStaffMember, saveStaffPhoto, setMyStaffCard, suspendStaffMember, updateStaffMember,
+  deleteStaffMember, getMyStaffProfile, getStaffMember, saveStaffPhoto, setMyStaffCard, suspendStaffMember, unlinkStaffAccount, updateStaffMember,
 } from '../services/staffService.js'
 import { getServices } from '../services/catalogService.js'
 import { useAuthStore } from '../store/authStore.js'
@@ -36,6 +36,7 @@ export function useStaffMember(staffId, providerId) {
     savePhoto: blob => saveStaffPhoto(member, blob).then(reload),
     toggleActive: () => updateStaffMember(staffId, { is_active: !member.is_active }).then(store),
     toggleSuspended: () => suspendStaffMember(staffId, !member.is_suspended).then(reload),
+    unlink: () => unlinkStaffAccount(staffId).then(reload),
     setPool: changes => updateStaffMember(staffId, changes).then(store),
     linkMe: async on => {
       await setMyStaffCard(on ? staffId : null)

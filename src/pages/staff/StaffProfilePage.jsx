@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore.js'
-import { saveMyPhoto, setMyPool, updateMyStaffProfile } from '../../services/staffService.js'
+import { saveMyPhoto, setMyPool, unlinkStaffAccount, updateMyStaffProfile } from '../../services/staffService.js'
 import { getServices } from '../../services/catalogService.js'
 import { AppShell } from '../../components/layout/AppShell.jsx'
 import { BottomNav } from '../../components/layout/BottomNav.jsx'
@@ -23,6 +23,11 @@ export default function StaffProfilePage() {
   const [services, setServices] = useState([])
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState(null)
+
+  async function handleLeave() {
+    if (!confirm('Salon wirklich verlassen? Dein Konto und dein Kundenprofil bleiben, der Zugang zum Salon endet.')) return
+    try { await unlinkStaffAccount(staffProfile.id); window.location.assign('/') } catch (e) { setToast(e.message) }
+  }
 
   useEffect(() => {
     getServices(staffProfile.provider_id).then(setServices)
@@ -98,6 +103,8 @@ export default function StaffProfilePage() {
         <Button variant="secondary" className="w-full" onClick={() => navigate(isOwner ? '/account' : '/staff/password')}>
           Passwort ändern
         </Button>
+        {/* Own Q-Less account. A login with a user name belongs to the salon */}
+        {!isOwner && !staffProfile.username && <Button variant="danger" className="w-full" onClick={handleLeave}>Salon verlassen</Button>}
       </div>
 
       {toast && <Toast key={toast} message={toast} onDone={() => setToast(null)} />}

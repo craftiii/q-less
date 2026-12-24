@@ -16,13 +16,3 @@ export const searchSalons = query => rpc('search_salons', { p_query: query })
 
 /** Empty unless at least two salons are close */
 export const getSalonsNearby = (lat, lng) => rpc('get_salons_nearby', { p_lat: lat, p_lng: lng })
-
-export async function signUpCustomer(email, password) {
-  const { data, error } = await supabase.auth.signUp({ email, password })
-  if (error) {
-    if (error.code === 'user_already_exists') throw new Error('Zu dieser E-Mail gibt es schon ein Konto. Bitte einloggen.')
-    if (error.code === 'weak_password') throw new Error('Das Passwort ist zu schwach.')
-    throw new Error('Das Konto konnte nicht angelegt werden.')
-  }
-  return data.session
-}

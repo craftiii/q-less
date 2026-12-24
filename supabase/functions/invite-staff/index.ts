@@ -22,6 +22,9 @@ Deno.serve(async (req) => {
   )
   const { data: { user } } = await admin.auth.getUser(token)
   if (!user) return reply(401, { error: 'Bitte neu anmelden.' })
+  // Same rule as second_factor_ok() in the database. getUser has checked the signature of the token
+  const { aal } = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+  if (aal !== 'aal2' && user.factors?.some(f => f.status === 'verified')) return reply(401, { error: 'Bitte neu anmelden.' })
 
   try {
     const { status, body } = await handleStaffAccount(admin, user.id, await req.json())

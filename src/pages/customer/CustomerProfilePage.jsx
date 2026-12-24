@@ -14,6 +14,7 @@ import { FavoriteButton } from '../../components/customer/FavoriteButton.jsx'
 import { NearbyLink } from '../../components/customer/NearbyLink.jsx'
 import { QueueUpCard } from '../../components/customer/QueueUpCard.jsx'
 import { SalonRow } from '../../components/customer/SalonRow.jsx'
+import { UpgradeLinks } from '../../components/customer/UpgradeLinks.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Spinner } from '../../components/ui/Spinner.jsx'
@@ -99,6 +100,8 @@ export default function CustomerProfilePage() {
                 </Card>
               ))}
             </section>
+
+            {auth.role === 'customer' && <UpgradeLinks />}
 
             <section className="space-y-3">
               <h2 className="text-lg font-bold">Dein Konto</h2>
