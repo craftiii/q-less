@@ -39,7 +39,7 @@ function StaffForm({ onSave, onCancel }) {
     <form onSubmit={handleSubmit} className="space-y-3 pt-1">
       <input
         className="field"
-        placeholder="Name des Mitarbeiters" value={name}
+        placeholder="Name des Mitarbeiters" value={name} maxLength={60}
         onChange={e => setName(e.target.value)} required
       />
       <ColorPicker value={color} onChange={setColor} />

@@ -3,6 +3,16 @@
   to = "/index.html"
   status = 200
 
+# Protection in the browser. New outside services have to be added to the Content-Security-Policy
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://*.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://kvmburwpgqvthrktaegy.supabase.co https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com; connect-src 'self' data: blob: https://kvmburwpgqvthrktaegy.supabase.co wss://kvmburwpgqvthrktaegy.supabase.co https://*.googleapis.com https://*.gstatic.com https://*.google.com; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()"
+
 [build]
   command = "npm run build"
   publish = "dist"

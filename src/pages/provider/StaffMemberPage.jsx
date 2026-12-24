@@ -80,7 +80,7 @@ export default function StaffMemberPage() {
             <Card className="space-y-4">
               <div>
                 <label htmlFor="member-name" className="field-label">Name</label>
-                <input id="member-name" className="field" required value={form.name} onChange={e => set({ name: e.target.value })} />
+                <input id="member-name" className="field" required maxLength={60} value={form.name} onChange={e => set({ name: e.target.value })} />
               </div>
               <div>
                 <label htmlFor="member-bio" className="field-label">Kurz vorgestellt</label>

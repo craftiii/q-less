@@ -55,14 +55,14 @@ export default function SettingsPage() {
               <label className="field-label">Name</label>
               <input
                 className="field"
-                value={name} onChange={e => setName(e.target.value)} required
+                value={name} maxLength={80} onChange={e => setName(e.target.value)} required
               />
             </div>
             <div>
               <label className="field-label">Adresse</label>
               <input
                 className="field"
-                value={address} onChange={e => setAddress(e.target.value)}
+                value={address} maxLength={200} onChange={e => setAddress(e.target.value)}
               />
             </div>
             <Button type="submit" className="w-full" disabled={saving}>

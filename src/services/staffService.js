@@ -84,9 +84,6 @@ export const createStaffLogin = (staffId, username, password) =>
 export const resetStaffPassword = (staffId, password) =>
   callStaffAccount({ mode: 'reset', staff_id: staffId, password })
 
-export const inviteStaffMember = (staffId, email) =>
-  callStaffAccount({ mode: 'invite', staff_id: staffId, email })
-
 export const saveStaffPhoto = (member, blob) =>
   saveAvatar(member, blob, path => updateStaffMember(member.id, { avatar_path: path }))
 

@@ -38,11 +38,10 @@ import AccountPage from '../pages/auth/AccountPage.jsx'
 import StaffDashboardPage from '../pages/staff/StaffDashboardPage.jsx'
 import StaffProfilePage from '../pages/staff/StaffProfilePage.jsx'
 import StaffPasswordPage from '../pages/staff/StaffPasswordPage.jsx'
-import AcceptInvitePage from '../pages/staff/AcceptInvitePage.jsx'
 
 const NO_ACCESS = { platform_admin: false, support: null }
 // Pages that deal with a login that has no role yet
-const ROLE_PENDING_PATHS = ['/staff/accept-invite', '/join', '/me']
+const ROLE_PENDING_PATHS = ['/join', '/me']
 
 function AuthLoader({ children }) {
   const navigate = useNavigate()
@@ -195,7 +194,6 @@ export default function AppRouter() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
-          <Route path="/staff/accept-invite" element={<AcceptInvitePage />} />
 
           {/* Admin */}
           <Route path="/provider" element={<RequireAdmin><DashboardPage /></RequireAdmin>} />

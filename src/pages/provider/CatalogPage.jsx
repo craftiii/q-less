@@ -28,20 +28,20 @@ function ServiceForm({ initial, onSave, onCancel }) {
     <form onSubmit={handleSubmit} className="space-y-3 pt-2">
       <input
         className="field"
-        placeholder="Name, z.B. Haarschnitt" value={name}
+        placeholder="Name, z.B. Haarschnitt" value={name} maxLength={80}
         onChange={e => setName(e.target.value)} required
       />
       <div className="flex gap-2">
         <div className="flex-1">
           <label className="field-label">Dauer (Min.)</label>
-          <input type="number" min="1"
+          <input type="number" min="1" max="600"
             className="field"
             value={duration} onChange={e => setDuration(e.target.value)} required
           />
         </div>
         <div className="flex-1">
           <label className="field-label">Pause danach (Min.)</label>
-          <input type="number" min="0"
+          <input type="number" min="0" max="240"
             className="field"
             value={buffer} onChange={e => setBuffer(e.target.value)}
           />

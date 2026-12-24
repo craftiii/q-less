@@ -66,7 +66,7 @@ function StepBetrieb({ onNext }) {
             <label className="field-label">Name</label>
             <input
               className="field"
-              placeholder="z.B. Friseur Müller" value={name}
+              placeholder="z.B. Friseur Müller" value={name} maxLength={80}
               onChange={e => setName(e.target.value)} required
             />
           </div>
@@ -74,7 +74,7 @@ function StepBetrieb({ onNext }) {
             <label className="field-label">Adresse <span className="text-gray-400 font-normal">(optional)</span></label>
             <input
               className="field"
-              placeholder="Musterstraße 1, 12345 Stadt" value={address}
+              placeholder="Musterstraße 1, 12345 Stadt" value={address} maxLength={200}
               onChange={e => setAddress(e.target.value)}
             />
           </div>
@@ -121,10 +121,10 @@ function StepLeistungen({ onNext, onSkip }) {
           <Card key={i} className="flex gap-2 items-center">
             <input
               className="field flex-1"
-              placeholder="Name" value={s.name} onChange={e => updateRow(i, 'name', e.target.value)}
+              placeholder="Name" value={s.name} maxLength={80} onChange={e => updateRow(i, 'name', e.target.value)}
             />
             <input
-              type="number" min="1"
+              type="number" min="1" max="600"
               className="field !w-24 shrink-0"
               placeholder="Min." value={s.duration} onChange={e => updateRow(i, 'duration', e.target.value)}
             />
@@ -178,7 +178,7 @@ function StepTeam({ onNext, onSkip }) {
           <Card key={i} className="flex flex-wrap gap-2 items-center">
             <input
               className="field !w-auto flex-1"
-              placeholder="Name" value={m.name} onChange={e => updateRow(i, 'name', e.target.value)}
+              placeholder="Name" value={m.name} maxLength={60} onChange={e => updateRow(i, 'name', e.target.value)}
             />
             <div className="order-last flex w-full gap-1">
               {COLORS.map(c => (

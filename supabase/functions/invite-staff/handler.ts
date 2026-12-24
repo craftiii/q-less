@@ -66,24 +66,6 @@ export async function handleStaffAccount(admin: any, callerId: string, input: an
     return error ? fail(400, 'Das Passwort konnte nicht zurückgesetzt werden.') : ok()
   }
 
-  if (mode === 'invite') {
-    const email = String(input.email ?? '').trim().toLowerCase()
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.endsWith(`@${LOGIN_DOMAIN}`))
-      return fail(400, 'Bitte eine gültige E-Mail-Adresse angeben.')
-    if (staff.user_id) return fail(409, 'Dieser Mitarbeiter hat schon einen Login.')
-    const { error } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { staff_id: staff.id, role: 'staff' },
-      redirectTo: `https://qless.cloud/staff/accept-invite?staff_id=${staff.id}`,
-    })
-    if (error) return error.code === 'email_exists'
-      ? fail(409, 'Zu dieser E-Mail gibt es schon ein Konto.')
-      : fail(400, 'Die Einladung konnte nicht verschickt werden.')
-    // Erst nach erfolgreicher Einladung: diese E-Mail berechtigt zum Verknuepfen
-    const { error: saveError } = await admin.from('staff')
-      .update({ email, invite_status: 'pending' }).eq('id', staff.id)
-    return saveError ? fail(500, 'Die Einladung konnte nicht gespeichert werden.') : ok()
-  }
-
   if (mode === 'delete') {
     const { data: busy, error: busyError } = await admin.from('queue_entries')
       .select('id').eq('staff_id', staff.id).eq('status', 'in_service').limit(1)

@@ -82,6 +82,7 @@ export default function CheckInPage() {
     <AppShell tone="dark">
       <StateMessage icon={CircleAlert} title="Das hat nicht geklappt">
         <p className="text-brand-100 break-words">{error?.message ?? String(error)}</p>
+        {/schon an/.test(error?.message) && <Link to={`/status/${getOrCreateCustomerToken()}`} className="py-2 font-semibold underline underline-offset-4">Zu meiner Wartemarke</Link>}
       </StateMessage>
     </AppShell>
   )

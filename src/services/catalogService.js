@@ -11,12 +11,7 @@ export async function getTemplates() {
 }
 
 export async function getServices(providerId) {
-  const { data, error } = await supabase
-    .from('services')
-    .select('*')
-    .eq('provider_id', providerId)
-    .eq('is_active', true)
-    .order('name')
+  const { data, error } = await supabase.rpc('get_public_services', { p_provider_id: providerId })
   if (error) throw error
   return data
 }

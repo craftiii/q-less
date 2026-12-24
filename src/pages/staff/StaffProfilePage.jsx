@@ -71,7 +71,7 @@ export default function StaffProfilePage() {
 
         <Card>
           <label htmlFor="profile-name" className="field-label">Name</label>
-          <input id="profile-name" className="field mb-3" value={name} onChange={e => setName(e.target.value)} />
+          <input id="profile-name" className="field mb-3" maxLength={60} value={name} onChange={e => setName(e.target.value)} />
 
           <label htmlFor="profile-bio" className="field-label">Kurz vorgestellt</label>
           <textarea

@@ -32,7 +32,7 @@ test('ohne Code sieht der Betreiber nur Stammdaten und Lizenz, nichts aus dem Sa
   await checkIn('A')
   const list = await call(ADMIN, 'admin_list_salons()')
   assert.deepEqual(list.map(s => [s.name, s.email, s.staff_count]), [['Fremd', 'fremd@test', 0], ['Salon', 'chef@test', 2]])
-  for (const table of ['providers', 'staff', 'queue_entries']) assert.equal((await as(db, ADMIN, `SELECT * FROM ${table}`)).length, 0)
+  for (const table of ['providers', 'staff', 'queue_entries']) assert.equal((await as(db, ADMIN, `SELECT id FROM ${table}`)).length, 0)
   assert.deepEqual(await call(ADMIN, 'get_queue_board($1)', [SALON]), [])
   await denied(call(ADMIN, 'get_stats($1, current_date, current_date)', [SALON]))
   await denied(call(ADMIN, 'advance_queue($1, $2)', [SALON, MAX]))

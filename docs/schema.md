@@ -87,6 +87,7 @@ Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick
 | `create_appointment` | owner, staff for themselves | Rejects overlaps, past times, missing name |
 | `get_queue_board`, `get_appointments` | owner, staff | Today's queue / appointments of one day |
 | `check_in_customer`, `get_customer_entry` | anyone with QR / token | Join the queue / own ticket with place, wait_min, bars of the customers ahead (never what is done) |
+| `get_public_services` | anyone with QR | Active services of one salon |
 | `get_salon_load` | anyone with QR | Queue per staff member as numbers and times, no customer data |
 | `get_stats`, `get_history` | owner, staff only for themselves | Numbers of a period / finished entries of one day (`013_stats_history.sql`) |
 | `can_manage_salon`, `my_support_salon` | internal, RLS | Owner of the salon, or platform admin with a running support access. Use this instead of comparing with `auth.uid()` |
@@ -159,7 +160,9 @@ Calculated only on the server (`plan_queue`), tested in `tests/queue-plan.test.j
 
 8. `staff.takes_pool = false`: no customers from "Egal wer" or "Experte", unless nobody on duty takes them.
 
-Tables without direct access, functions only: `platform_admins`, `provider_notes`, `support_codes`, `support_sessions`, `support_failures`, `customers`, `customer_favorites`, `customer_visits`.
+`018_hardening.sql`: owner and staff read only the columns of `queue_entries` that Realtime needs (never the token, GPS position or name of a customer), only `staff_id` can be written. Check-in limits: one waiting ticket per token and salon, 10 per connection in 10 minutes, 100 waiting. Uploads only through `may_upload`. Attacks as tests: `tests/security.test.js`.
+
+Tables without direct access, functions only: `check_in_log`, `platform_admins`, `provider_notes`, `support_codes`, `support_sessions`, `support_failures`, `customers`, `customer_favorites`, `customer_visits`.
 Banner: storage bucket `banners`, path `<provider_id>/<file>.jpg` in `providers.banner_path`.
 
 Top skills = `staff.top_service_ids`, at most 3 services of the salon. Photos: storage bucket `avatars`, path `<provider_id>/<staff_id>/<file>.jpg` in `staff.avatar_path`.

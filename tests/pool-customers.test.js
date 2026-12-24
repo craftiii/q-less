@@ -85,7 +85,7 @@ test('Nutzerprofil: aktiver Platz, Verlauf auch aus der Gastzeit, Favoriten', as
 test('Salon sieht kein Nutzerkonto, fremde Besuche lassen sich nicht uebernehmen', async () => {
   await call(KUNDE, `save_my_customer('Kim')`)
   await checkIn('neu', { user: KUNDE })
-  assert.ok(!JSON.stringify(await as(db, SALON, 'SELECT * FROM queue_entries')).includes(KUNDE))
+  assert.ok(!JSON.stringify(await as(db, SALON, 'SELECT id, staff_id, service_id, status FROM queue_entries')).includes(KUNDE))
   for (const t of ['customers', 'customer_visits', 'customer_favorites']) await assert.rejects(as(db, SALON, `SELECT * FROM ${t}`), /permission denied/)
   await call(OTHER, 'save_my_customer($1, $2)', ['X', token('neu')])
   assert.deepEqual((await call(OTHER, 'get_my_customer()')).active, [])

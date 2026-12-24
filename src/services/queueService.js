@@ -33,13 +33,6 @@ export async function getQueueBoard(providerId) {
   return data
 }
 
-export async function updateGeo({ customerToken, lat, lng }) {
-  const { error } = await supabase.rpc('update_customer_geo', {
-    p_customer_token: customerToken, p_lat: lat, p_lng: lng,
-  })
-  if (error) throw error
-}
-
 export async function markAlertSent(customerToken) {
   const { error } = await supabase.rpc('mark_alert_sent', { p_customer_token: customerToken })
   if (error) throw error
