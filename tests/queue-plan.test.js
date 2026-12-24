@@ -17,6 +17,7 @@ beforeEach(async () => {
     DELETE FROM providers; DELETE FROM auth.users;
     INSERT INTO auth.users VALUES ('${SALON}', 'chef@test'), ('${MAX_LOGIN}', 'max@test'), ('${STRANGER}', 'x@test');
     INSERT INTO providers (id, name, qr_token) VALUES ('${SALON}', 'Salon', 'qr');
+    UPDATE providers SET approved_at = now();
     INSERT INTO staff (id, provider_id, name, user_id, created_at) VALUES
       ('${MAX}', '${SALON}', 'Max', '${MAX_LOGIN}', '2026-01-01'), ('${SARA}', '${SALON}', 'Sara', NULL, '2026-01-02');`)
   for (const [name, [min, buffer]] of Object.entries(SERVICES)) {

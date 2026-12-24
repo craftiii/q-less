@@ -13,6 +13,7 @@ beforeEach(async () => {
     INSERT INTO platform_admins VALUES ('${ADMIN}');
     INSERT INTO customers (user_id, name) VALUES ('${KIM}', 'Kim');
     INSERT INTO providers (id, name, qr_token) VALUES ('${SALON}', 'Salon Eins', 'qr'), ('${OTHER}', 'Fremd', 'qr2');
+    UPDATE providers SET approved_at = now();
     INSERT INTO staff (provider_id, name, user_id) VALUES ('${SALON}', 'Max', '${MAX}'), ('${SALON}', 'Kim', '${KIM}'), ('${SALON}', 'Chef', '${SALON}'), ('${OTHER}', 'Lea', NULL);
     INSERT INTO services (id, provider_id, name, duration_min) VALUES ('${CUT}', '${SALON}', 'Schnitt', 30), ('${CUT2}', '${OTHER}', 'Schnitt', 30);
     SELECT check_in_customer('${SALON}', '${CUT}', '${'A'.padEnd(36, '-')}');

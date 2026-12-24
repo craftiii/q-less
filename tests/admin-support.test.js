@@ -13,6 +13,7 @@ beforeEach(async () => {
     INSERT INTO platform_admins VALUES ('${ADMIN}');
     INSERT INTO providers (id, name, qr_token, lat, lng) VALUES
       ('${SALON}', 'Salon', 'qr', 50.93, 11.58), ('${OTHER}', 'Fremd', 'qr2', 50.94, 11.59);
+    UPDATE providers SET approved_at = now();
     INSERT INTO staff (id, provider_id, name, user_id) VALUES
       ('${MAX}', '${SALON}', 'Max', '${MAX_LOGIN}'), ('${ERIK}', '${SALON}', 'Erik', NULL);
     INSERT INTO services (id, provider_id, name, duration_min) VALUES ('${CUT}', '${SALON}', 'Schnitt', 30);`)

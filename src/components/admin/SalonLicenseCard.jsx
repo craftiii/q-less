@@ -50,9 +50,33 @@ function LicenseForm({ salon, onSave }) {
   )
 }
 
-export function SalonLicenseCard({ salon, onSave }) {
+/** A new salon, or one that changed its name after the approval */
+function ApprovalRow({ salon, isNew, onApprove }) {
+  const [state, setState] = useState('idle') // 'idle' | 'busy' | 'failed'
+  async function handleClick() {
+    setState('busy')
+    try { await onApprove(); setState('idle') } catch { setState('failed') }
+  }
+  return (
+    <div className="mt-3 space-y-3 border-t border-gray-200 pt-3">
+      <p className="text-sm text-gray-600">
+        {isNew
+          ? `Angemeldet am ${new Date(salon.created_at).toLocaleDateString('de-DE')}. Kunden finden den Salon erst nach der Freigabe.`
+          : `Hieß bei der Freigabe „${salon.approved_name}“.`}
+      </p>
+      {state === 'failed' && <p className="text-sm text-red-700" role="alert">Das konnte nicht gespeichert werden.</p>}
+      <Button className="w-full" onClick={handleClick} disabled={state === 'busy'}>
+        {state === 'busy' ? <Spinner size="sm" /> : isNew ? 'Salon freigeben' : 'Neuen Namen bestätigen'}
+      </Button>
+    </div>
+  )
+}
+
+export function SalonLicenseCard({ salon, onSave, onApprove }) {
   const [open, setOpen] = useState(false)
   const license = licenseState(salon)
+  const isNew = !salon.approved_at
+  const renamed = !isNew && salon.approved_name !== salon.name
   return (
     <Card>
       <button className="flex w-full items-center gap-3 text-left" aria-expanded={open} onClick={() => setOpen(v => !v)}>
@@ -63,10 +87,11 @@ export function SalonLicenseCard({ salon, onSave }) {
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">
           <Badge color="blue">{PLAN_LABELS[salon.plan_type]}</Badge>
-          <Badge color={license.ok ? 'green' : 'red'}>{license.label}</Badge>
+          <Badge color={license.ok ? 'green' : license.pending ? 'yellow' : 'red'}>{license.pending ? 'Neu' : license.label}</Badge>
         </span>
         <ChevronDown size={22} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
+      {(isNew || renamed) && <ApprovalRow salon={salon} isNew={isNew} onApprove={onApprove} />}
       {open && <LicenseForm salon={salon} onSave={onSave} />}
     </Card>
   )

@@ -12,7 +12,8 @@ before(async () => {
       ('${uid(1)}', 'Haarstudio Anna', 'Markt 1, Weimar', 'a', false),
       ('${uid(2)}', 'Salon 100% Weimar', NULL, 'b', false),
       ('${uid(3)}', 'Weimarer Schnitt', 'Jena', 'c', false),
-      ('${uid(4)}', 'Weimar Gesperrt', NULL, 'd', true);`)
+      ('${uid(4)}', 'Weimar Gesperrt', NULL, 'd', true);
+    UPDATE providers SET approved_at = now();`)
 })
 const search = async (q, user = uid(9)) =>
   (await as(db, user, 'SELECT search_salons($1) AS r', [q]))[0].r.map(s => s.name)

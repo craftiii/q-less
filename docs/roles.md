@@ -1,6 +1,6 @@
 # Q-Less: Wer darf was
 
-Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 015), nicht nur in der Oberfläche.
+Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 019), nicht nur in der Oberfläche.
 
 | Ansicht | Adresse | Login |
 |---|---|---|
@@ -26,6 +26,7 @@ Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 015
 | Team, Leistungen, Banner, Standort, Öffnen/Schließen | nein | nein | nein | ja | mit Code |
 | Supportcode erzeugen, Zugriff beenden | nein | nein | nein | ja | nein |
 | Salon und Konto löschen | nein | nein | nein | ja, mit Passwort und Salonname | nein, auch nicht mit Code |
+| Neuen Salon oder neuen Namen freigeben | nein | nein | nein | nein | ja |
 | Lizenz, Sperre, Notiz je Salon | nein | nein | nein | nur ansehen (ohne Notiz) | ja |
 
 ## Regeln
@@ -34,6 +35,7 @@ Fünf Ansichten. Durchgesetzt wird das in der Datenbank (Migrationen 008 bis 015
 - **Allgemeine Schlange:** Wer den Haken nicht hat, bekommt nur Kunden, die ihn direkt wählen, auch keine über „Experte“. Hat ihn gerade niemand im Einsatz, bekommen alle diese Kunden, damit keiner liegen bleibt.
 - **Supportcode:** 8 Zeichen, einmal gültig, 30 Minuten einlösbar, danach 60 Minuten Vollzugriff auf genau diesen Salon. Der Chef sieht das und kann es jederzeit beenden. Fünf falsche Codes sperren die Eingabe für 15 Minuten.
 - **Ohne Code** sieht der Admin je Salon: Name, Adresse, E-Mail, Lizenz, Zahl der Mitarbeiter, Zahl der Kunden in 30 Tagen.
+- **Neuer Salon:** Der Chef kann alles einrichten. Bis zur Freigabe im Adminportal erscheint der Salon nicht in Suche und Nähe und nimmt keine Laufkunden an.
 - **Lizenz abgelaufen oder gesperrt:** keine neuen Laufkunden. Wer schon ansteht, wird bedient, Daten und Termine bleiben erreichbar.
 - **Nutzerkonto:** Der Salon sieht weder Namen noch Konto.
 - **Admin in jeder Rolle:** über den eigenen Salon und das eigene Kundenprofil, verlinkt im Adminportal. Fremde Salons nur mit Code.

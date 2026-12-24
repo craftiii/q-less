@@ -8,5 +8,6 @@ const dateLabel = day => new Date(`${day}T12:00`).toLocaleDateString('de-DE')
 export function licenseState(salon) {
   if (salon.is_blocked) return { ok: false, label: 'Gesperrt' }
   if (salon.licensed_until && salon.licensed_until < toDay()) return { ok: false, label: `Abgelaufen am ${dateLabel(salon.licensed_until)}` }
+  if (!salon.approved_at) return { ok: false, pending: true, label: 'Wartet auf Freigabe' }
   return { ok: true, label: salon.licensed_until ? `Bis ${dateLabel(salon.licensed_until)}` : 'Unbegrenzt' }
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, Plus, X } from 'lucide-react'
 import { supabase } from '../../services/supabase.js'
+import { useAuthStore } from '../../store/authStore.js'
 import { useProviderStore } from '../../store/providerStore.js'
 import { createService } from '../../services/catalogService.js'
 import { createStaffMember } from '../../services/staffService.js'
@@ -35,6 +36,7 @@ function StepIndicator({ current }) {
 // Step 1 — Betrieb
 function StepBetrieb({ onNext }) {
   const { setProvider } = useProviderStore()
+  const setRole = useAuthStore(s => s.setRole)
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [saving, setSaving] = useState(false)
@@ -51,6 +53,7 @@ function StepBetrieb({ onNext }) {
       .select().single()
     if (error) { setError(error.message); setSaving(false); return }
     setProvider(data)
+    setRole('admin') // otherwise the way to the dashboard leads back here
     onNext()
   }
 
@@ -212,8 +215,8 @@ function StepFertig({ onFinish }) {
   return (
     <div className="space-y-4 text-center">
       <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-ticket-400 text-brand-900"><Check size={40} strokeWidth={3} aria-hidden="true" /></span>
-      <h2 className="text-2xl font-extrabold">Alles bereit!</h2>
-      <p className="text-sm text-gray-500">Dein Q-Less-Portal ist eingerichtet. Teile den Check-in Link mit deinen Kunden.</p>
+      <h2 className="text-2xl font-extrabold">Alles eingerichtet!</h2>
+      <p className="text-sm text-gray-500">Q-Less prüft deinen Salon jetzt noch. Nach der Freigabe können sich Kunden über diesen Link einreihen.</p>
       <Card>
         <p className="text-xs text-gray-400 mb-1">Dein Check-in Link</p>
         <p className="text-xs font-mono text-brand-600 break-all">{checkInUrl}</p>

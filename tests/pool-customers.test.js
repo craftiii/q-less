@@ -11,6 +11,7 @@ beforeEach(async () => {
     DELETE FROM providers; DELETE FROM auth.users;
     INSERT INTO auth.users VALUES ('${SALON}', 'chef@test'), ('${OTHER}', 'fremd@test'), ('${LENA_LOGIN}', 'lena@test'), ('${KUNDE}', 'kunde@test');
     INSERT INTO providers (id, name, qr_token) VALUES ('${SALON}', 'Salon', 'qr'), ('${OTHER}', 'Fremd', 'qr2');
+    UPDATE providers SET approved_at = now();
     INSERT INTO services (id, provider_id, name, duration_min) VALUES ('${CUT}', '${SALON}', 'Schnitt', 30);
     INSERT INTO staff (id, provider_id, name, user_id, takes_pool, top_service_ids, created_at) VALUES
       ('${ERIK}', '${SALON}', 'Erik', NULL, false, ARRAY['${CUT}']::uuid[], '2026-01-01'),

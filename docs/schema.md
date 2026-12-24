@@ -94,6 +94,7 @@ Source of truth: `supabase/migrations/010_wait_time_and_appointments.sql`, `pick
 | `create_support_code`, `get_support_status`, `end_support_access`, `set_my_staff_card` | owner | Support access, link the own staff card |
 | `delete_my_salon` | owner, never support | Deletes the salon, team logins and own login. Needs a password sign-in within 5 minutes, the salon name, and no files left in storage (`016_delete_salon.sql`) |
 | `admin_list_salons`, `admin_update_license`, `redeem_support_code` | platform admin | Admin portal |
+| `admin_approve_salon` | platform admin | Releases a new salon, or confirms a new name (`019_approve_salons.sql`) |
 | `search_salons` | any login | Salons by name or place, from 3 characters, at most 10 (`017_search_salons.sql`) |
 | `get_salons_nearby` | anyone | Salons within 10 km, empty below two |
 | `set_my_pool` | staff if allowed | Take customers from the general queue or not |
@@ -161,6 +162,8 @@ Calculated only on the server (`plan_queue`), tested in `tests/queue-plan.test.j
 8. `staff.takes_pool = false`: no customers from "Egal wer" or "Experte", unless nobody on duty takes them.
 
 `018_hardening.sql`: owner and staff read only the columns of `queue_entries` that Realtime needs (never the token, GPS position or name of a customer), only `staff_id` can be written. Check-in limits: one waiting ticket per token and salon, 10 per connection in 10 minutes, 100 waiting. Uploads only through `may_upload`. Attacks as tests: `tests/security.test.js`.
+
+`providers.approved_at` NULL = waits for approval: `salon_licensed` is false, so no search, no nearby, no walk-ins. `approved_name` shows a later rename. Neither can be written by the owner.
 
 Tables without direct access, functions only: `check_in_log`, `platform_admins`, `provider_notes`, `support_codes`, `support_sessions`, `support_failures`, `customers`, `customer_favorites`, `customer_visits`.
 Banner: storage bucket `banners`, path `<provider_id>/<file>.jpg` in `providers.banner_path`.

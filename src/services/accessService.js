@@ -14,6 +14,8 @@ export const listSalons = () => rpc('admin_list_salons')
 export const updateLicense = (salonId, { planType, licensedUntil, isBlocked, note }) => rpc('admin_update_license', {
   p_provider_id: salonId, p_plan_type: planType, p_licensed_until: licensedUntil || null, p_is_blocked: isBlocked, p_note: note,
 })
+/** New salon, or a new name of an approved one */
+export const approveSalon = salonId => rpc('admin_approve_salon', { p_provider_id: salonId })
 /** Returns the salon id, null if the code is wrong */
 export const redeemSupportCode = code => rpc('redeem_support_code', { p_code: code })
 
